@@ -3,18 +3,38 @@ import { ref } from 'vue'
 import { NCard, NForm, NFormItem, NSelect, NButton, NInput, NSpace, NTag, NSpin, useMessage } from 'naive-ui'
 import { aiGenerateComment } from '@/api/ai'
 import request from '@/utils/request'
+import { GRADE_NAMES, STAGES, k12GradeOf } from '@/utils/k12'
 
 const message = useMessage()
 const studentOptions = ref<{ label: string; value: number }[]>([])
 const commentType = ref('semester')
 const selectedStudent = ref<number | null>(null)
 const loading = ref(false)
-const result = ref<{ studentName: string; totalScore: string; performance: string; aiComment: string } | null>(null)
+const result = ref<{
+  studentName: string; totalScore: string; performance: string; aiComment: string
+  stage?: number; grade?: number; gradeLabel?: string; semester?: string
+} | null>(null)
+
+const stageLabel = (stage?: number) => STAGES.find((s) => s.value === stage)?.label || '未知'
+const gradeLabel = (grade?: number) => (grade ? GRADE_NAMES[grade] || String(grade) : '未知')
+
+// 等级口径统一 k12GradeOf：优秀绿 / 良好蓝 / 合格橙 / 待提高红
+const levelType = (level: string) =>
+  level === '优秀' ? 'success' : level === '良好' ? 'info' : level === '合格' ? 'warning' : 'error'
+
+const displayLevel = () => {
+  const r = result.value
+  if (!r) return ''
+  return r.performance || k12GradeOf(Number(r.totalScore) || 0)
+}
 
 const loadStudents = async () => {
   try {
     const res: any = await request.get('/user/student/list')
-    studentOptions.value = (res || []).map((s: any) => ({ label: s.realName || s.real_name, value: s.id || s.studentId }))
+    studentOptions.value = (res || []).map((s: any) => ({
+      label: `${s.realName || s.real_name}（${gradeLabel(s.grade)}）`,
+      value: s.id || s.studentId,
+    }))
   } catch { message.error('加载学生列表失败') }
 }
 
@@ -64,10 +84,15 @@ const generate = async () => {
 
     <n-card v-else-if="result" class="mb-6">
       <template #header>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <span class="font-semibold text-lg">{{ result.studentName }}</span>
+          <n-tag v-if="result.stage" type="primary" size="small">{{ stageLabel(result.stage) }}</n-tag>
+          <n-tag v-if="result.grade || result.gradeLabel" type="info" size="small">
+            {{ result.gradeLabel || gradeLabel(result.grade) }}
+          </n-tag>
+          <n-tag v-if="result.semester" size="small">{{ result.semester }}</n-tag>
           <n-tag type="primary" size="small">总评 {{ result.totalScore }}</n-tag>
-          <n-tag type="success" size="small">{{ result.performance }}</n-tag>
+          <n-tag :type="levelType(displayLevel())" size="small">{{ displayLevel() }}</n-tag>
         </div>
       </template>
       <n-input type="textarea" :value="result.aiComment" :autosize="{ minRows: 6, maxRows: 20 }" readonly />

@@ -24,13 +24,34 @@ onMounted(async () => {
   const token = localStorage.getItem('token')
   if (token) {
     try {
-      await request.get('/auth/me')
+      // 走 fetchUserInfo：除校验登录态外，还同步 /auth/me 返回的权限并集到 store，
+      // 保证新增模块（如德育子菜单各页）无需重新登录即可在菜单中出现
+      await authStore.fetchUserInfo()
+      await tryK12AutoMigrate()
     } catch {
       authStore.logout()
       router.push('/login')
     }
   }
 })
+
+/**
+ * K12 存量自动迁移（一次性，幂等）：
+ * 检测到班级数据仍是旧大学模型（含 major 字段）时调用后端迁移接口改写为 K12 数据。
+ * 非管理员调用会被后端 403 拒绝，静默忽略——管理员登录后即自动完成迁移；
+ * 迁移完成后 k12Migrated 标记置位，后续调用返回 skipped，不会重复改写。
+ */
+async function tryK12AutoMigrate() {
+  try {
+    const res: any = await request.get('/class/page', { params: { page: 1, pageSize: 1 } })
+    const first = res?.records?.[0]
+    if (first && 'major' in first) {
+      await request.post('/system/migrate-k12')
+    }
+  } catch {
+    // 无权限（非管理员）或网络异常：忽略，不影响正常使用
+  }
+}
 </script>
 
 <template>
@@ -84,5 +105,22 @@ html, body, #app {
   background-color: #AB1F3A !important;
   color: #FFF !important;
   border-color: #AB1F3A !important;
+}
+/* warning 类型（如德育"驳回"按钮）：Tailwind reset 的 [type="button"] 特异性与
+   .n-button 平手且排位靠后，会把按钮背景压成透明，必须与上面各类型同样兜底。 */
+.n-button.n-button--warning-type {
+  background-color: #F0A020 !important;
+  color: #FFF !important;
+  border-color: #F0A020 !important;
+}
+.n-button.n-button--warning-type:hover {
+  background-color: #FCB040 !important;
+  color: #FFF !important;
+  border-color: #FCB040 !important;
+}
+.n-button.n-button--warning-type:active {
+  background-color: #C97C10 !important;
+  color: #FFF !important;
+  border-color: #C97C10 !important;
 }
 </style>

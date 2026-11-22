@@ -16,21 +16,24 @@ const pageSize = ref(10)
 const loading = ref(false)
 const searchModule = ref('')
 
+// 列宽分配：用户名/模块保留 82/84（admin、teacher2、四字模块名完整显示）；
+// 从 ID/请求方式/状态/耗时/时间等固定列各挤出一点，连同收紧的 IP，
+// 全部让给弹性的「操作」「请求URL」。完整内容仍可 hover tooltip 查看。
 const columns: DataTableColumns<any> = [
-  { title: 'ID', key: 'id', width: 60 },
-  { title: '用户名', key: 'username', width: 90 },
-  { title: '模块', key: 'module', width: 100 },
-  { title: '操作', key: 'operation', ellipsis: true, width: 160 },
-  { title: '请求方式', key: 'requestMethod', width: 90 },
-  { title: '请求URL', key: 'requestUrl', ellipsis: true, width: 200 },
+  { title: 'ID', key: 'id', width: 44 },
+  { title: '用户名', key: 'username', width: 88, ellipsis: { tooltip: true } },
+  { title: '模块', key: 'module', width: 84, ellipsis: { tooltip: true } },
+  { title: '操作', key: 'operation', ellipsis: { tooltip: true } },
+  { title: '请求方式', key: 'requestMethod', width: 68 },
+  { title: '请求URL', key: 'requestUrl', ellipsis: { tooltip: true } },
   {
-    title: '状态', key: 'status', width: 70,
+    title: '状态', key: 'status', width: 52,
     render: (row) => h(NTag, { size: 'small', type: row.status === 1 ? 'success' : 'error' },
       { default: () => row.status === 1 ? '成功' : '失败' }),
   },
-  { title: 'IP', key: 'ip', width: 120 },
-  { title: '耗时(ms)', key: 'duration', width: 80 },
-  { title: '操作时间', key: 'createTime', width: 160 },
+  { title: 'IP', key: 'ip', width: 72, ellipsis: { tooltip: true } },
+  { title: '耗时(ms)', key: 'duration', width: 58 },
+  { title: '操作时间', key: 'createTime', width: 149, render: (row) => h('span', { style: 'white-space: nowrap' }, row.createTime) },
 ]
 
 const loadData = async () => {

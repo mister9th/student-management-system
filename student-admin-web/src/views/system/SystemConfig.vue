@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { NCard, NForm, NFormItem, NInput, NInputNumber, NButton, NSwitch, NDivider, NIcon, useMessage, NSpin } from 'naive-ui'
-import { SettingsOutline, SparklesOutline, ShieldCheckmarkOutline, ToggleOutline } from '@vicons/ionicons5'
+import { SettingsOutline, SparklesOutline, ShieldCheckmarkOutline, ToggleOutline, StatsChartOutline } from '@vicons/ionicons5'
 import request from '@/utils/request'
+import { getExamSettings, saveExamSettings } from '@/api/exam'
 
 const message = useMessage()
 const loading = ref(false)
@@ -41,7 +42,51 @@ const save = async () => {
   }
 }
 
-onMounted(loadConfig)
+const rankModeOptions = [
+  { label: '按考试排名（exam）', value: 'exam' },
+  { label: '按班级排名（class）', value: 'class' },
+]
+
+// 考试与排名策略（§2.1）：缺省 { publishRank:0, rankMode:'exam', useLevelInsteadOfRank:1 }
+const examSettings = ref({
+  publishRank: 0 as number,
+  rankMode: 'exam' as string,
+  useLevelInsteadOfRank: 1 as number,
+})
+const loadingExamSettings = ref(false)
+
+const loadExamSettings = async () => {
+  loadingExamSettings.value = true
+  try {
+    const res: any = await getExamSettings()
+    if (res) {
+      examSettings.value.publishRank = Number(res.publishRank ?? 0)
+      examSettings.value.rankMode = res.rankMode || 'exam'
+      examSettings.value.useLevelInsteadOfRank = Number(res.useLevelInsteadOfRank ?? 1)
+    }
+  } catch (_) {
+  } finally {
+    loadingExamSettings.value = false
+  }
+}
+
+const saveRankSettings = async () => {
+  try {
+    await saveExamSettings({
+      publishRank: examSettings.value.publishRank,
+      rankMode: examSettings.value.rankMode,
+      useLevelInsteadOfRank: examSettings.value.useLevelInsteadOfRank,
+    })
+    message.success('排名策略保存成功')
+    await loadExamSettings()
+  } catch (e: any) {
+    message.error(e.message || '排名策略保存失败')
+  }
+}
+
+onMounted(async () => {
+  await Promise.all([loadConfig(), loadExamSettings()])
+})
 </script>
 
 <template>
@@ -111,6 +156,33 @@ onMounted(loadConfig)
       <n-form-item label="最大上传(MB)">
         <n-input-number v-model:value="config.maxUploadSize" :min="1" :max="1024" />
       </n-form-item>
+
+      <n-divider />
+
+      <div class="flex items-center gap-2 mb-4">
+        <n-icon size="20" color="#F0A020"><stats-chart-outline /></n-icon>
+        <h3 class="text-lg font-semibold">考试与排名</h3>
+      </div>
+      <n-form-item label="全局公开排名">
+        <n-switch
+          :value="examSettings.publishRank === 1"
+          @update:value="(v: boolean) => examSettings.publishRank = v ? 1 : 0"
+        />
+        <span class="ml-3 text-xs text-gray-400">关闭时教师可见排名、学生仅见等第；单场考试可覆盖此设置</span>
+      </n-form-item>
+      <n-form-item label="排名口径">
+        <n-select v-model:value="examSettings.rankMode" :options="rankModeOptions" style="max-width: 240px" />
+      </n-form-item>
+      <n-form-item label="学生端等第代替排名">
+        <n-switch
+          :value="examSettings.useLevelInsteadOfRank === 1"
+          @update:value="(v: boolean) => examSettings.useLevelInsteadOfRank = v ? 1 : 0"
+        />
+        <span class="ml-3 text-xs text-gray-400">开启后学生端只展示等第，不展示名次</span>
+      </n-form-item>
+      <n-button type="primary" secondary class="mb-4" @click="saveRankSettings">保存排名策略</n-button>
+
+      <n-divider />
 
       <n-button type="success" @click="save" class="mt-4">保存配置</n-button>
     </n-form>

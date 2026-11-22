@@ -5,7 +5,7 @@ import { useAuthStore } from '@/store/auth'
 import { useThemeStore } from '@/store/theme'
 import { useMessage } from 'naive-ui'
 import type { FormInst, FormRules } from 'naive-ui'
-import { NIcon } from 'naive-ui'
+import { NIcon, NCollapse, NCollapseItem } from 'naive-ui'
 import { SchoolSharp, SparklesOutline, AnalyticsOutline, ChatbubblesOutline, AlertCircleOutline, DocumentTextOutline, PersonOutline, LockClosedOutline } from '@vicons/ionicons5'
 
 const router = useRouter()
@@ -22,7 +22,7 @@ const cardRotateY = ref(0)
 
 const form = reactive({
   username: 'admin',
-  password: 'admin123',
+  password: '123456',
   remember: true,
 })
 
@@ -101,7 +101,7 @@ onUnmounted(() => window.removeEventListener('mousemove', onMouseMove))
           <n-icon size="64" color="#fff" class="mb-6"><sparkles-outline /></n-icon>
         </div>
         <h2 class="text-4xl font-bold mb-4 title-glow">AI 驱动 · 智慧教育</h2>
-        <p class="text-xl text-blue-200">基于 LangChain4j + DeepSeek 的智能管理平台</p>
+        <p class="text-xl text-blue-200">Vue 前端 + 云函数 · DeepSeek 智能分析</p>
         <div class="mt-12 grid grid-cols-2 gap-6 text-left">
           <div class="feature-card" style="animation-delay: 0.1s">
             <n-icon size="28" color="#60A5FA" class="mb-1"><analytics-outline /></n-icon>
@@ -166,9 +166,17 @@ onUnmounted(() => window.removeEventListener('mousemove', onMouseMove))
               </n-button>
             </n-form-item>
           </n-form>
-          <div class="text-center text-sm text-gray-400">
-            
-          </div>
+          <n-collapse class="demo-accounts mt-3">
+            <n-collapse-item title="演示账号（点击展开）" name="demo">
+              <div class="text-xs leading-6">
+                <div>管理员：admin / 123456</div>
+                <div>教师：teacher1 / 123456（teacher1~teacher10）</div>
+                <div>学生：stu_zs / 123456</div>
+                <div class="text-gray-400 mt-1">年级组长请在「教师管理」中把教师设为年级组长并指定管辖年级</div>
+                <div class="text-gray-400 mt-1">更多教师账号可在「教师管理」中新增</div>
+              </div>
+            </n-collapse-item>
+          </n-collapse>
         </n-card>
       </div>
     </div>

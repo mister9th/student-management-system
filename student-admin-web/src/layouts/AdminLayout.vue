@@ -36,6 +36,10 @@ import {
   LogOutOutline,
   PersonCircleOutline,
   SchoolSharp,
+  FlagOutline,
+  RocketOutline,
+  CalendarOutline,
+  TimeOutline,
 } from '@vicons/ionicons5'
 
 const router = useRouter()
@@ -46,34 +50,113 @@ const authStore = useAuthStore()
 const menuOptions = computed(() => [
   { label: '工作台', key: '/dashboard', icon: () => h(GridOutline), show: authStore.hasPermission('dashboard') },
   { label: '数据大屏', key: '/dashboard/data-screen', icon: () => h(BarChartOutline), show: authStore.hasPermission('dashboard:screen') },
-  { label: '学生管理', key: '/student', icon: () => h(PeopleOutline), show: authStore.hasPermission('student:list') },
+  // 学生角色虽被后端授予 student:list（历史遗留），但不应看到"学生管理"教师页
+  { label: '学生管理', key: '/student', icon: () => h(PeopleOutline), show: authStore.hasPermission('student:list') && !isStudent.value },
+  // 教师管理恢复为顶级叶子项
   { label: '教师管理', key: '/teacher', icon: () => h(PersonOutline), show: authStore.hasPermission('teacher:list') },
   { label: '班级管理', key: '/class', icon: () => h(SchoolOutline), show: authStore.hasPermission('class:list') },
   { label: '课程管理', key: '/course', icon: () => h(BookOutline), show: authStore.hasPermission('course:list') },
+  { label: '考试管理', key: '/exam', icon: () => h(CalendarOutline), show: authStore.hasPermission('exam:list') },
+  // P3 作业：教师/管理员的「我的作业」是「作业管理」下的二级菜单；学生无作业管理权限，
+  // 单独把「我的作业」提升为一级入口。父项 key 用 homework-group 避免与叶子 /homework 重复导致高亮错乱。
+  {
+    label: '作业管理', key: 'homework-group', icon: () => h(DocumentTextOutline),
+    show: authStore.hasPermission('homework:list') && !isStudent.value,
+    children: [
+      { label: '作业管理', key: '/homework', icon: () => h(DocumentTextOutline),
+        show: authStore.hasPermission('homework:list') },
+      { label: '我的作业', key: '/homework/mine', icon: () => h(DocumentTextOutline),
+        show: authStore.hasPermission('homework:list') },
+    ],
+  },
+  {
+    label: '我的作业', key: '/homework/mine', icon: () => h(DocumentTextOutline),
+    show: authStore.hasPermission('homework:list') && isStudent.value,
+  },
+  // P3 课表管理：顶级菜单 key 取路由 path；学生同样有 timetable:list（服务端只读本班）
+  {
+    label: '课表管理', key: '/timetable', icon: () => h(TimeOutline),
+    show: authStore.hasPermission('timetable:list'),
+  },
   { label: '成绩管理', key: '/score', icon: () => h(DocumentTextOutline), show: authStore.hasPermission('score:list') },
+  // P3 选科走班：父项 key 用 selection-group（不能与子项 /selection 重复，否则选中态高亮会错乱）；
+  // 子项按角色兜底：学生填意愿，教师看统计/赋分，管理员两者都可见便于验收。
+  {
+    label: '选科走班', key: 'selection-group', icon: () => h(BookOutline),
+    show: ['selection:list', 'assign-score'].some(p => authStore.hasPermission(p)),
+    children: [
+      {
+        label: '选科意愿', key: '/selection', icon: () => h(SparklesOutline),
+        show: authStore.hasPermission('selection:list') && (isStudent.value || isAdmin.value),
+      },
+      {
+        label: '组合统计', key: '/selection/combos', icon: () => h(BarChartOutline),
+        show: authStore.hasPermission('selection:list') && !isStudent.value,
+      },
+      {
+        label: '赋分管理', key: '/selection/assign-score', icon: () => h(DocumentTextOutline),
+        show: authStore.hasPermission('assign-score'),
+      },
+    ],
+  },
+  {
+    // 德育管理聚合为子菜单：德育记录 / 评分规则 / 小组管理 / 班级检查 / 流动红旗 / 五育综评。
+    // 年段工作已提升为一级菜单（见下方），不再计入本分组的显隐并集。
+    // 父项 key 用 moral-group（不能与子项 /moral 重复，否则选中态高亮会错乱）。
+    label: '德育管理', key: 'moral-group', icon: () => h(SparklesOutline),
+    show: ['moral:list', 'group:list', 'inspection:list', 'redflag:list', 'fiveedu:list'].some(p => authStore.hasPermission(p)),
+    children: [
+      { label: '德育记录', key: '/moral', icon: () => h(SparklesOutline), show: authStore.hasPermission('moral:list') },
+      { label: '评分规则', key: '/moral/rules', icon: () => h(DocumentTextOutline), show: authStore.hasPermission('moral:list') },
+      { label: '小组管理', key: '/moral/groups', icon: () => h(PeopleOutline), show: authStore.hasPermission('group:list') },
+      { label: '班级检查', key: '/moral/inspections', icon: () => h(SchoolOutline), show: authStore.hasPermission('inspection:list') },
+      { label: '流动红旗', key: '/moral/redflag', icon: () => h(FlagOutline), show: authStore.hasPermission('redflag:list') },
+      { label: '五育综评', key: '/moral/fiveedu', icon: () => h(SparklesOutline), show: authStore.hasPermission('fiveedu:list') },
+    ],
+  },
+  // 年段工作作为一级菜单，仍沿用 grade:list 权限；路由从 /moral/grade 迁到 /grade 并保留旧地址重定向
+  { label: '年段工作', key: '/grade', icon: () => h(RocketOutline), show: authStore.hasPermission('grade:list') },
   {
     label: 'AI 智能中心', key: 'ai-group', icon: () => h(SparklesOutline),
-    show: authStore.hasPermission('ai'),
+    show: ['ai', 'ai:chat', 'termcomment:list'].some(p => authStore.hasPermission(p)),
     children: [
       { label: 'AI 对话', key: '/ai/chat', icon: () => h(ChatbubblesOutline), show: authStore.hasPermission('ai:chat') },
       { label: 'AI 分析', key: '/ai', icon: () => h(SparklesOutline) },
+      { label: '学期评语', key: '/ai/term-comment', icon: () => h(DocumentTextOutline), show: authStore.hasPermission('termcomment:list') },
     ],
   },
-  { label: '公告管理', key: '/notice', icon: () => h(NotificationsOutline), show: authStore.hasPermission('notice:list') },
-  { label: '操作日志', key: '/oper-log', icon: () => h(DocumentTextOutline), show: authStore.hasPermission('operlog:list') },
+  // 菜单权限码与后端端点实际守卫保持一致：公告端点用 notice，操作日志端点用 system:config
+  { label: '公告管理', key: '/notice', icon: () => h(NotificationsOutline), show: authStore.hasPermission('notice') },
+  { label: '操作日志', key: '/oper-log', icon: () => h(DocumentTextOutline), show: authStore.hasPermission('system:config') },
   { label: '消息通知', key: '/message', icon: () => h(NotificationsOutline), show: authStore.hasPermission('message:list') },
   { label: '文件管理', key: '/file', icon: () => h(FolderOutline), show: authStore.hasPermission('file:list') },
+  // 权限管理为一级分组（父项不可点），下含两个二级功能：原「权限管理」（角色权限）与「用户授权」。
+  // 位置移到系统设置上一行；父项 key 用 permission-group，不能与任一子项 path 重复，否则选中态高亮错乱。
+  {
+    label: '权限管理', key: 'permission-group', icon: () => h(SettingsOutline),
+    show: authStore.hasPermission('permission:manage'),
+    children: [
+      { label: '权限管理', key: '/teacher/permission', icon: () => h(SettingsOutline),
+        show: authStore.hasPermission('permission:manage') },
+      { label: '用户授权', key: '/teacher/user-permission', icon: () => h(PersonCircleOutline),
+        show: authStore.hasPermission('permission:manage') },
+    ],
+  },
   { label: '系统设置', key: '/system', icon: () => h(SettingsOutline), show: authStore.hasPermission('system:config') },
-].filter(m => m.show !== false))
+].map(m => m.children ? { ...m, children: m.children.filter(c => c.show !== false) } : m).filter(m => m.show !== false))
 
 const userRole = computed(() => {
   const roles = authStore.userInfo?.roles
   if (!roles || roles.length === 0) return '用户'
   if (roles.includes('ROLE_ADMIN')) return '管理员'
+  if (roles.includes('ROLE_GRADE_LEADER')) return '年级组长'
   if (roles.includes('ROLE_TEACHER')) return '教师'
   if (roles.includes('ROLE_STUDENT')) return '学生'
   return roles[0]
 })
+
+const isStudent = computed(() => authStore.roles.includes('ROLE_STUDENT'))
+const isAdmin = computed(() => authStore.roles.includes('ROLE_ADMIN'))
 
 const isDark = () => themeStore.darkMode
 
@@ -155,17 +238,56 @@ const breadcrumbItems = computed(() => {
   const path = route.path
   const items = [{ label: '首页', key: '/dashboard' }]
   if (path.includes('student')) items.push({ label: '学生管理', key: 'student' })
-  else if (path.includes('teacher')) items.push({ label: '教师管理', key: 'teacher' })
+  else if (path === '/teacher' || path.includes('/teacher/')) {
+    // 权限管理从教师管理独立出来：教师管理只保留自身；权限管理带二级「用户授权」
+    if (path.includes('user-permission')) {
+      items.push({ label: '权限管理', key: '/teacher/permission' })
+      items.push({ label: '用户授权', key: path })
+    } else if (path.includes('permission')) {
+      items.push({ label: '权限管理', key: path })
+    } else {
+      items.push({ label: '教师管理', key: '/teacher' })
+    }
+  }
   else if (path.includes('class')) items.push({ label: '班级管理', key: 'class' })
   else if (path.includes('course')) items.push({ label: '课程管理', key: 'course' })
+  else if (path.includes('exam')) items.push({ label: '考试管理', key: 'exam' })
+  // 选科走班必须放在 score 分支之前：/selection/assign-score 含 'score' 子串，否则会被成绩管理抢先匹配
+  else if (path.includes('selection')) {
+    items.push({ label: '选科走班', key: 'selection' })
+    if (path.includes('combos')) items.push({ label: '组合统计', key: path })
+    else if (path.includes('assign-score')) items.push({ label: '赋分管理', key: path })
+    else items.push({ label: '选科意愿', key: path })
+  }
   else if (path.includes('score')) items.push({ label: '成绩管理', key: 'score' })
+  else if (path.includes('homework')) {
+    if (path.includes('mine')) items.push({ label: '我的作业', key: path })
+    else items.push({ label: '作业管理', key: path })
+  }
+  else if (path.includes('timetable')) items.push({ label: '课表管理', key: path })
+  // 年段工作已独立为一级菜单，面包屑不再挂到德育管理下
+  else if (path === '/grade' || path === '/moral/grade') items.push({ label: '年段工作', key: '/grade' })
+  else if (path.includes('moral')) {
+    // 德育管理子菜单面包屑：父级 + 子页名（/moral 本身即德育记录页，无需二级）
+    items.push({ label: '德育管理', key: 'moral' })
+    const moralSub: Record<string, string> = {
+      '/moral/rules': '评分规则',
+      '/moral/groups': '小组管理',
+      '/moral/inspections': '班级检查',
+      '/moral/redflag': '流动红旗',
+      '/moral/fiveedu': '五育综评',
+    }
+    if (moralSub[path]) items.push({ label: moralSub[path], key: path })
+  }
   else if (path.includes('ai/chat')) items.push({ label: 'AI 对话', key: 'ai-chat' })
+  else if (path.includes('ai/term-comment')) items.push({ label: '学期评语', key: 'ai-term-comment' })
   else if (path.includes('ai')) items.push({ label: 'AI 智能中心', key: 'ai' })
   else if (path.includes('notice')) items.push({ label: '公告管理', key: 'notice' })
   else if (path.includes('oper-log')) items.push({ label: '操作日志', key: 'oper-log' })
   else if (path.includes('message')) items.push({ label: '消息通知', key: 'message' })
-  else if (path.includes('file')) items.push({ label: '文件管理', key: 'file' })
+  // profile 含 'file' 子串，必须放在 file 分支之前，否则个人中心被误判为文件管理
   else if (path.includes('profile')) items.push({ label: '个人中心', key: 'profile' })
+  else if (path.includes('file')) items.push({ label: '文件管理', key: 'file' })
   else if (path.includes('system')) items.push({ label: '系统设置', key: 'system' })
   else if (path.includes('data-screen')) items.push({ label: '数据大屏', key: 'data-screen' })
   return items
@@ -178,7 +300,7 @@ const breadcrumbItems = computed(() => {
       :collapsed="themeStore.collapsed"
       collapse-mode="width"
       :collapsed-width="64"
-      :width="240"
+      :width="176"
       :native-scrollbar="false"
       bordered
       :style="{ background: 'var(--n-color)' }"

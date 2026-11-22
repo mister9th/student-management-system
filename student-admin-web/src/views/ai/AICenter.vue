@@ -22,7 +22,8 @@ const features = computed(() => {
   const isTeacher = authStore.roles.includes('ROLE_TEACHER')
   const isStudent = authStore.roles.includes('ROLE_STUDENT')
   return allFeatures.filter(f => {
-    if (isTeacher && ['schedule', 'analysis', 'predict'].includes(f.action)) return false
+    // 成绩预测是教师常用功能，后端 ai 权限已覆盖；只隐藏排课/学习分析
+    if (isTeacher && ['schedule', 'analysis'].includes(f.action as string)) return false
     if (isStudent && f.action === 'comment') return false
     return true
   })
@@ -32,7 +33,7 @@ const handleAction = (feature: any) => {
   if (feature.path) {
     router.push(feature.path)
   } else if (feature.action === 'predict') {
-    router.push('/score')
+    router.push('/ai/predict')
   } else if (feature.action === 'risk') {
     router.push('/dashboard')
   } else if (feature.action === 'comment') {
@@ -54,7 +55,7 @@ const handleAction = (feature: any) => {
         <n-icon size="32" color="#2080F0"><sparkles-outline /></n-icon>
         <h2 class="text-2xl font-bold">AI 智能中心</h2>
       </div>
-      <p class="text-gray-500 ml-11">基于 LangChain4j + DeepSeek 的企业级 AI 能力</p>
+      <p class="text-gray-500 ml-11">DeepSeek 模型驱动的智能问答、预测、评语与风险预警（经 EdgeOne AI Gateway 转发）</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

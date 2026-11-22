@@ -24,6 +24,10 @@ export const useAuthStore = defineStore('auth', () => {
   const fetchUserInfo = async () => {
     const res = await getUserInfo()
     userInfo.value = res
+    // /auth/me 返回「用户权限快照 ∪ 角色静态权限」的并集，同步刷新 permissions/roles，
+    // 避免新增模块权限码（如 moral:*、group:*）必须重新登录才会在菜单中生效
+    if (Array.isArray(res.permissions)) permissions.value = res.permissions
+    if (Array.isArray(res.roles)) roles.value = res.roles
     return res
   }
 
@@ -37,7 +41,9 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   const hasPermission = (perm: string) => {
-    if (roles.value.includes('ROLE_ADMIN')) return true
+    // 与后端 requirePermission 单点短路口径一致：
+    // 管理员角色 或 持有 *:* 超级权限码，一律放行；否则精确匹配权限码。
+    if (roles.value.includes('ROLE_ADMIN') || permissions.value.includes('*:*')) return true
     return permissions.value.includes(perm)
   }
 

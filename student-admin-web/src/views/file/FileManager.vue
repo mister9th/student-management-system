@@ -4,6 +4,7 @@ import { NCard, NDataTable, NButton, NIcon, NSpace, NTag, NUpload, NModal, NInpu
 import { FolderOpenOutline, CloudUploadOutline, TrashOutline, DownloadOutline, RefreshOutline } from '@vicons/ionicons5'
 import type { DataTableColumns, UploadFileInfo } from 'naive-ui'
 import request from '@/utils/request'
+import { uploadFile } from '@/utils/upload'
 
 interface FileVO { id: number; fileName: string; fileSize: number; fileType: string; uploadBy: string; createTime: string; url: string }
 
@@ -24,15 +25,15 @@ const formatSize = (size: number) => {
 }
 
 const columns: DataTableColumns<FileVO> = [
-  { title: '文件名', key: 'fileName', ellipsis: true },
+  { title: '文件名', key: 'fileName', width: 260, ellipsis: true },
   { title: '大小', key: 'fileSize', width: 100, render: (row) => formatSize(row.fileSize) },
   { title: '类型', key: 'fileType', width: 80, render: (row) => h(NTag, { size: 'small' }, () => row.fileType) },
   { title: '上传者', key: 'uploadBy', width: 100 },
-  { title: '上传时间', key: 'createTime', width: 160 },
+  { title: '上传时间', key: 'createTime', width: 180, render: (row) => h('span', { style: 'white-space: nowrap' }, row.createTime) },
   {
     title: '操作', key: 'actions', width: 160,
     render: (row) => h(NSpace, {}, () => [
-      h(NButton, { size: 'tiny', type: 'primary', tag: 'a', href: row.url, target: '_blank' },
+      h(NButton, { size: 'tiny', type: 'primary', tag: 'a', href: row.url || (row as any).fileUrl, target: '_blank' },
         { default: () => '下载', icon: () => h(DownloadOutline) }),
       h(NPopconfirm, { onPositiveClick: () => remove(row.id) },
         { default: () => '确认删除?', trigger: () => h(NButton, { size: 'tiny', type: 'error', onClick: () => {} },
@@ -56,13 +57,13 @@ const remove = async (id: number) => {
 }
 
 const handleUpload = async ({ file }: { file: UploadFileInfo }) => {
-  const formData = new FormData()
-  formData.append('file', file.file as File)
+  uploadPercent.value = 0
   try {
-    await request.post('/file/upload', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-      onUploadProgress: (e) => { uploadPercent.value = Math.round((e.loaded / (e.total || 1)) * 100) },
+    await uploadFile(file.file as File, {
+      businessType: 'other',
+      onProgress: (percent) => { uploadPercent.value = percent },
     })
+    uploadPercent.value = 100
     message.success('上传成功')
     uploadModal.value = false
     loadData()

@@ -1,24 +1,58 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useMessage } from 'naive-ui'
 import { NCard, NSelect, NButton, NSpace, NTag, NIcon, NSpin, NEmpty, NForm, NFormItem } from 'naive-ui'
 import { AnalyticsOutline, SparklesOutline, AlertCircleOutline, BulbOutline, ListOutline, PeopleOutline } from '@vicons/ionicons5'
 import { aiAnalysis } from '@/api/ai'
 import request from '@/utils/request'
+import { gradeOptions } from '@/utils/k12'
 import type { AnalysisVO } from '@/types/api'
 
 const message = useMessage()
 const loading = ref(false)
-const students = ref<{ label: string; value: number }[]>([])
+type StudentOption = { label: string; value: number; grade: number; classId: number }
+const gradeOpts = gradeOptions(null)
+const allStudents = ref<StudentOption[]>([])
+const students = ref<StudentOption[]>([])
+const classOptions = ref<{ label: string; value: number }[]>([])
+const filterGrade = ref<number | null>(null)
+const filterClassId = ref<number | null>(null)
 const selectedStudent = ref<number | null>(null)
 const result = ref<AnalysisVO | null>(null)
+
+const filteredStudents = computed<StudentOption[]>(() => allStudents.value.filter(
+  (s) => (filterGrade.value == null || s.grade === filterGrade.value)
+      && (filterClassId.value == null || s.classId === filterClassId.value),
+))
 
 const loadStudents = async () => {
   try {
     const list: any[] = await request.get('/user/student/list') || []
-    students.value = list.map((s: any) => ({ label: `${s.realName} (${s.studentNo})`, value: s.id }))
-  } catch { students.value = [] }
+    allStudents.value = list.map((s: any) => ({
+      label: `${s.realName} (${s.studentNo})`,
+      value: s.id,
+      grade: Number(s.grade) || 0,
+      classId: Number(s.classId) || 0,
+    }))
+    students.value = allStudents.value
+  } catch { allStudents.value = []; students.value = [] }
 }
+
+const loadClasses = async (grade: number | null) => {
+  try {
+    const res: any = await request.get('/class/page', {
+      params: { page: 1, pageSize: 999, grade: grade ?? undefined },
+    })
+    classOptions.value = (res?.records || []).map((c: any) => ({ label: c.className, value: c.id }))
+  } catch { classOptions.value = [] }
+}
+
+const onGradeChange = async (grade: number | null) => {
+  filterClassId.value = null
+  selectedStudent.value = null
+  await loadClasses(grade)
+}
+const onClassChange = () => { selectedStudent.value = null }
 
 const doAnalyze = async () => {
   if (!selectedStudent.value) { message.warning('请先选择学生'); return }
@@ -30,7 +64,10 @@ const doAnalyze = async () => {
   finally { loading.value = false }
 }
 
-onMounted(loadStudents)
+onMounted(async () => {
+  await loadStudents()
+  await loadClasses(null)
+})
 </script>
 
 <template>
@@ -40,9 +77,11 @@ onMounted(loadStudents)
         <n-icon size="28" color="#7C3AED"><analytics-outline /></n-icon>
         <h3 class="text-xl font-bold">AI 学习分析</h3>
       </div>
-      <div class="flex items-center gap-4 mb-4">
+      <div class="flex items-center gap-3 mb-4 flex-wrap">
+        <n-select v-model:value="filterGrade" :options="gradeOpts" clearable placeholder="年级" style="width: 110px" @update:value="onGradeChange" />
+        <n-select v-model:value="filterClassId" :options="classOptions" filterable clearable placeholder="班级" style="width: 130px" @update:value="onClassChange" />
         <div class="w-64">
-          <n-select v-model:value="selectedStudent" :options="students" filterable placeholder="请选择学生" />
+          <n-select v-model:value="selectedStudent" :options="filteredStudents" filterable placeholder="请选择学生" />
         </div>
         <n-button type="success" @click="doAnalyze" :loading="loading">
           <template #icon><n-icon><sparkles-outline /></n-icon></template>

@@ -5,7 +5,7 @@ import {
   NModal, NForm, NFormItem, NFormItemGi, NGrid, NInputNumber,
   useMessage, useDialog, NPopconfirm,
 } from 'naive-ui'
-import { AddOutline, PencilOutline, TrashOutline, RefreshOutline, ListOutline } from '@vicons/ionicons5'
+import { AddOutline, PencilOutline, TrashOutline, RefreshOutline, ListOutline, EyeOutline } from '@vicons/ionicons5'
 import type { DataTableColumns, FormInst, FormRules } from 'naive-ui'
 import request from '@/utils/request'
 
@@ -17,6 +17,8 @@ const page = ref(1)
 const pageSize = ref(10)
 const loading = ref(false)
 const showModal = ref(false)
+const showViewModal = ref(false)
+const viewRow = ref<any>(null)
 const editingId = ref<number | null>(null)
 const formRef = ref<FormInst | null>(null)
 const searchTitle = ref('')
@@ -53,11 +55,14 @@ const columns: DataTableColumns<any> = [
       return h(NTag, { size: 'small', type: m.type as any }, { default: () => m.label })
     } },
   { title: '发布人', key: 'publisherName', width: 100 },
-  { title: '发布时间', key: 'publishTime', width: 160 },
+  { title: '发布时间', key: 'publishTime', width: 180,
+    render: (row) => h('span', { style: 'white-space:nowrap' }, row.publishTime || '-') },
   {
-    title: '操作', key: 'actions', width: 140,
-    render: (row) => h(NSpace, null, {
+    title: '操作', key: 'actions', width: 230, fixed: 'right',
+    render: (row) => h(NSpace, { size: 4, wrap: false }, {
       default: () => [
+        h(NButton, { size: 'tiny', onClick: () => openView(row) },
+          { default: () => '查看', icon: () => h(EyeOutline) }),
         h(NButton, { size: 'tiny', type: 'primary', onClick: () => openEdit(row) },
           { default: () => '编辑', icon: () => h(PencilOutline) }),
         h(NPopconfirm, { onPositiveClick: () => doDelete(row.id) },
@@ -80,6 +85,11 @@ const openAdd = () => {
   editingId.value = null
   form.value = { title: '', content: '', type: 'notice', priority: 0, status: 0, targetType: 'all', publisherId: null }
   showModal.value = true
+}
+
+const openView = (row: any) => {
+  viewRow.value = row
+  showViewModal.value = true
 }
 
 const openEdit = (row: any) => {
@@ -184,6 +194,23 @@ onMounted(loadData)
           <n-button @click="showModal = false">取消</n-button>
           <n-button type="success" @click="handleSave">保存</n-button>
         </n-space>
+      </template>
+    </n-modal>
+
+    <!-- 查看公告详情（只读） -->
+    <n-modal v-model:show="showViewModal" title="查看公告" preset="card" style="width: 700px">
+      <template v-if="viewRow">
+        <div class="mb-3 text-lg font-bold">{{ viewRow.title }}</div>
+        <div class="mb-3 flex gap-4 flex-wrap text-sm text-gray-500">
+          <span>类型：{{ viewRow.type === 'emergency' ? '紧急' : '公告' }}</span>
+          <span>优先级：{{ priorityMap[viewRow.priority] || '普通' }}</span>
+          <span>发布人：{{ viewRow.publisherName || '-' }}</span>
+          <span>发布时间：{{ viewRow.publishTime || '-' }}</span>
+        </div>
+        <div class="whitespace-pre-wrap leading-7">{{ viewRow.content || '（无内容）' }}</div>
+      </template>
+      <template #footer>
+        <n-space justify="end"><n-button @click="showViewModal = false">关闭</n-button></n-space>
       </template>
     </n-modal>
   </div>

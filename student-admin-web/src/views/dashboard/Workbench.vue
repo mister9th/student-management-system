@@ -60,7 +60,7 @@ onMounted(async () => {
 
     <n-grid :cols="4" :x-gap="16" :y-gap="16" class="mb-6">
       <n-gi>
-        <n-card :bordered="true" class="hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/student/list')">
+        <n-card :bordered="true" class="hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/student')">
           <div class="flex items-center justify-between">
             <div><n-statistic title="学生总数" :value="studentCount.toLocaleString()" /></div>
             <n-icon size="36" color="#2080F0"><people-outline /></n-icon>
@@ -68,7 +68,7 @@ onMounted(async () => {
         </n-card>
       </n-gi>
       <n-gi>
-        <n-card :bordered="true" class="hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/teacher/list')">
+        <n-card :bordered="true" class="hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/teacher')">
           <div class="flex items-center justify-between">
             <div><n-statistic title="教师总数" :value="teacherCount.toLocaleString()" /></div>
             <n-icon size="36" color="#18A058"><person-outline /></n-icon>
@@ -76,7 +76,7 @@ onMounted(async () => {
         </n-card>
       </n-gi>
       <n-gi>
-        <n-card :bordered="true" class="hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/course/list')">
+        <n-card :bordered="true" class="hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/course')">
           <div class="flex items-center justify-between">
             <div><n-statistic title="课程数量" :value="courseCount.toLocaleString()" /></div>
             <n-icon size="36" color="#F0A020"><book-outline /></n-icon>
@@ -84,7 +84,7 @@ onMounted(async () => {
         </n-card>
       </n-gi>
       <n-gi>
-        <n-card :bordered="true" class="hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/class/list')">
+        <n-card :bordered="true" class="hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/class')">
           <div class="flex items-center justify-between">
             <div><n-statistic title="班级数量" :value="classCount.toLocaleString()" /></div>
             <n-icon size="36" color="#D03050"><school-outline /></n-icon>

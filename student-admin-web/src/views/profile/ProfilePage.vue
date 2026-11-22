@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { NCard, NForm, NFormItem, NInput, NButton, NIcon, NSpace, NAvatar, NRadioGroup, NRadio, NUpload, useMessage } from 'naive-ui'
 import { PersonOutline, LockClosedOutline, MailOutline, CallOutline } from '@vicons/ionicons5'
 import request from '@/utils/request'
+import { uploadFile } from '@/utils/upload'
 import { useAuthStore } from '@/store/auth'
 import type { UploadFileInfo } from 'naive-ui'
 
@@ -63,13 +64,12 @@ const changePassword = async () => {
 }
 
 const handleAvatarUpload = async ({ file }: { file: UploadFileInfo }) => {
-  const formData = new FormData()
-  formData.append('file', file.file as File)
   try {
-    const res: any = await request.post('/file/upload/avatar', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
-    profile.value.avatar = res.fileUrl
+    const { fileUrl } = await uploadFile(file.file as File, { businessType: 'avatar' })
+    profile.value.avatar = fileUrl
+    // 只提交头像字段，避免本地旧值覆盖服务端的其他资料
+    await request.put('/auth/profile', { avatar: fileUrl })
+    await authStore.fetchUserInfo()
     message.success('头像上传成功')
   } catch (e: any) { message.error(e.message || '上传失败') }
   return null
