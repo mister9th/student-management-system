@@ -44,3 +44,10 @@ docker-compose.override.yml
 # Temp
 *.tmp
 *~
+
+# EdgeOne 部署产物目录（源码权威源在 ../edgeone-student-admin，本目录为本地同步副本）
+edgeone-fullstack/
+student-admin-fullstack-deploy.zip
+# vite 临时文件与验证截图（构建产物）
+student-admin-web/vite.config.ts.timestamp-*.mjs
+student-admin-web/verify-dashboard-full.png
