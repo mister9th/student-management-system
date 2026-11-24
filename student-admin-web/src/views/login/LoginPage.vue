@@ -5,7 +5,7 @@ import { useAuthStore } from '@/store/auth'
 import { useThemeStore } from '@/store/theme'
 import { useMessage } from 'naive-ui'
 import type { FormInst, FormRules } from 'naive-ui'
-import { NIcon, NCollapse, NCollapseItem } from 'naive-ui'
+import { NIcon } from 'naive-ui'
 import { SchoolSharp, SparklesOutline, AnalyticsOutline, ChatbubblesOutline, AlertCircleOutline, DocumentTextOutline, PersonOutline, LockClosedOutline } from '@vicons/ionicons5'
 
 const router = useRouter()
@@ -21,9 +21,8 @@ const cardRotateX = ref(0)
 const cardRotateY = ref(0)
 
 const form = reactive({
-  username: 'admin',
-  password: '123456',
-  remember: true,
+  username: '',
+  password: '',
 })
 
 const rules: FormRules = {
@@ -166,17 +165,6 @@ onUnmounted(() => window.removeEventListener('mousemove', onMouseMove))
               </n-button>
             </n-form-item>
           </n-form>
-          <n-collapse class="demo-accounts mt-3">
-            <n-collapse-item title="演示账号（点击展开）" name="demo">
-              <div class="text-xs leading-6">
-                <div>管理员：admin / 123456</div>
-                <div>教师：teacher1 / 123456（teacher1~teacher10）</div>
-                <div>学生：stu_zs / 123456</div>
-                <div class="text-gray-400 mt-1">年级组长请在「教师管理」中把教师设为年级组长并指定管辖年级</div>
-                <div class="text-gray-400 mt-1">更多教师账号可在「教师管理」中新增</div>
-              </div>
-            </n-collapse-item>
-          </n-collapse>
         </n-card>
       </div>
     </div>
