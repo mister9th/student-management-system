@@ -5,11 +5,13 @@ import {
   NModal, NForm, NFormItem, NSelect, NInputNumber,
   useMessage, useDialog, NPopconfirm,
 } from 'naive-ui'
-import { AddOutline, PencilOutline, TrashOutline, SearchOutline } from '@vicons/ionicons5'
+import { AddOutline, PencilOutline, TrashOutline, SearchOutline, CloudUploadOutline } from '@vicons/ionicons5'
 import type { DataTableColumns, FormInst, FormRules } from 'naive-ui'
 import { useAuthStore } from '@/store/auth'
 import request from '@/utils/request'
 import { STAGES, gradeLabel } from '@/utils/k12'
+import { checkPasswordStrength } from '@/utils/password'
+import StudentImportModal from './StudentImportModal.vue'
 import type { StudentVO, ClassVO } from '@/types/api'
 const authStore = useAuthStore()
 
@@ -23,6 +25,7 @@ const pageSize = ref(10)
 const loading = ref(false)
 const searchName = ref('')
 const showModal = ref(false)
+const showImportModal = ref(false)
 const editingId = ref<number | null>(null)
 const formRef = ref<FormInst | null>(null)
 
@@ -39,6 +42,9 @@ const selectedStage = ref<number | null>(null)
 const selectedGrade = ref<number | null>(null)
 const selectedStageText = computed(() => STAGES.find((s) => s.value === selectedStage.value)?.label || '-')
 const selectedGradeText = computed(() => (selectedStage.value && selectedGrade.value ? gradeLabel(selectedStage.value, selectedGrade.value) : '-'))
+// 批量导入用的班级索引：名称 → id（优先精确匹配，解析工具会再尝试去掉括号后缀）
+const classMap = computed(() => new Map(classesCache.value.map((c) => [String(c.className || '').trim(), Number(c.id)])))
+const classNames = computed(() => classesCache.value.map((c) => String(c.className || '').trim()).filter(Boolean))
 
 const loadClasses = async () => {
   try {
@@ -61,9 +67,14 @@ const onClassChange = (classId: number | null) => {
 const rules = computed<FormRules>(() => ({
   username: { required: true, message: '请输入用户名', trigger: ['input', 'blur'] },
   // 新增时必填；编辑时留空表示不修改密码
-  password: editingId.value
-    ? { pattern: /^.{6,30}$/, message: '密码长度 6-30 位', trigger: ['input', 'blur'] }
-    : { required: true, message: '请输入密码', trigger: ['input', 'blur'] },
+  password: {
+    validator: (_rule: unknown, value: string) => {
+      if (editingId.value && !value) return true
+      const err = checkPasswordStrength(value)
+      return err ? new Error(err) : true
+    },
+    trigger: ['input', 'blur'],
+  },
   realName: [
     { required: true, message: '请输入真实姓名', trigger: ['input', 'blur'] },
     { min: 2, max: 20, message: '真实姓名长度 2-20 个字符', trigger: ['input', 'blur'] },
@@ -147,7 +158,8 @@ const save = async () => {
       message.success(payload.password ? '更新成功，密码已重置' : '更新成功')
     } else {
       const account = form.value.username
-      const pwd = form.value.password || '123456'
+      // 口令由管理员自行设置（表单已强制必填 + 强度校验），不再有固定默认口令
+      const pwd = form.value.password
       await request.post('/user/student', form.value)
       message.success(`新增成功！登录账号：${account}，初始密码：${pwd}`, { duration: 6000 })
     }
@@ -182,10 +194,16 @@ onMounted(() => { loadData(); loadClasses() })
           </n-button>
           <n-button @click="searchName = ''; loadData()">重置</n-button>
         </div>
-        <n-button v-if="authStore.hasPermission('student:add')" type="success" @click="openAdd">
-          <template #icon><n-icon><add-outline /></n-icon></template>
-          新增学生
-        </n-button>
+        <div class="flex items-center gap-2">
+          <n-button v-if="authStore.hasPermission('student:add')" type="success" @click="openAdd">
+            <template #icon><n-icon><add-outline /></n-icon></template>
+            新增学生
+          </n-button>
+          <n-button v-if="authStore.hasPermission('student:import')" @click="showImportModal = true">
+            <template #icon><n-icon><cloud-upload-outline /></n-icon></template>
+            批量导入
+          </n-button>
+        </div>
       </div>
 
       <n-data-table
@@ -240,5 +258,12 @@ onMounted(() => { loadData(); loadClasses() })
         </div>
       </template>
     </n-modal>
+
+    <StudentImportModal
+      v-model:show="showImportModal"
+      :class-names="classNames"
+      :class-map="classMap"
+      @imported="loadData"
+    />
   </div>
 </template>
