@@ -6,6 +6,7 @@ import type { DataTableColumns, FormInst, FormRules } from 'naive-ui'
 import { useAuthStore } from '@/store/auth'
 import request from '@/utils/request'
 import { GRADE_NAMES, gradeOptions } from '@/utils/k12'
+import { checkPasswordStrength } from '@/utils/password'
 const authStore = useAuthStore()
 
 interface TeacherVO {
@@ -44,9 +45,14 @@ const form = ref({
 const rules = computed<FormRules>(() => ({
   username: { required: true, message: '请输入用户名', trigger: ['input', 'blur'] },
   // 新增时必填；编辑时留空表示不修改密码
-  password: editingId.value
-    ? { pattern: /^.{6,30}$/, message: '密码长度 6-30 位', trigger: ['input', 'blur'] }
-    : { required: true, message: '请输入密码', trigger: ['input', 'blur'] },
+  password: {
+    validator: (_rule: unknown, value: string) => {
+      if (editingId.value && !value) return true
+      const err = checkPasswordStrength(value)
+      return err ? new Error(err) : true
+    },
+    trigger: ['input', 'blur'],
+  },
   realName: [
     { required: true, message: '请输入真实姓名', trigger: ['input', 'blur'] },
     { min: 2, max: 20, message: '真实姓名长度 2-20 个字符', trigger: ['input', 'blur'] },
@@ -159,7 +165,8 @@ const save = async () => {
       message.success(payload.password ? '更新成功，密码已重置' : '更新成功')
     } else {
       const account = form.value.username
-      const pwd = form.value.password || '123456'
+      // 口令由管理员自行设置（表单已强制必填 + 强度校验），不再有固定默认口令
+      const pwd = form.value.password
       await request.post('/user/teacher', buildPayload())
       message.success(`新增成功！登录账号：${account}，初始密码：${pwd}`, { duration: 6000 })
     }

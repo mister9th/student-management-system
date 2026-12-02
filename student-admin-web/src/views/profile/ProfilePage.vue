@@ -4,6 +4,7 @@ import { NCard, NForm, NFormItem, NInput, NButton, NIcon, NSpace, NAvatar, NRadi
 import { PersonOutline, LockClosedOutline, MailOutline, CallOutline } from '@vicons/ionicons5'
 import request from '@/utils/request'
 import { uploadFile } from '@/utils/upload'
+import { checkPasswordStrength } from '@/utils/password'
 import { useAuthStore } from '@/store/auth'
 import type { UploadFileInfo } from 'naive-ui'
 
@@ -52,6 +53,9 @@ const changePassword = async () => {
     message.error('两次密码输入不一致')
     return
   }
+  // 与服务端 _lib/password-policy.js 同规则，先在前端给一次即时反馈
+  const pwdErr = checkPasswordStrength(password.value.newPassword)
+  if (pwdErr) { message.error(pwdErr); return }
   changingPwd.value = true
   try {
     await request.put('/auth/password', {

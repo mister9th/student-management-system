@@ -92,6 +92,11 @@ const teacherLib = new Function('num',
   asFunction(cf('_lib/teacher.js'))
   + '\nreturn { buildHeadTeacherIndex, resolveHeadTeacherUserId, teacherDocs, teacherByUserId, teacherNameByUserId };')(num)
 
+/** password-policy.js 真实实现（新增账号必须通过口令强度校验） */
+const passwordPolicy = new Function(
+  asFunction(cf('_lib/password-policy.js'))
+  + '\nreturn { checkPasswordStrength, MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH };')()
+
 /** 内存 Blob store */
 const makeStore = (bucket) => ({
   async list({ prefix }) {
@@ -160,6 +165,7 @@ const loadEndpoint = (rel, extra = {}) => {
     checkManageGrades: guard.checkManageGrades,
     normalizeGrades: guard.normalizeGrades,
     truthy: guard.truthy,
+    checkPasswordStrength: passwordPolicy.checkPasswordStrength,
     teacherNameByUserId: teacherLib.teacherNameByUserId,
     normalizeWalking: () => ({ error: null, data: {} }),
     bcrypt: { hashSync: () => 'hashed', compareSync: () => true },
@@ -214,7 +220,7 @@ assert(r.status === 403, '把已是组长的人降级 → 403（现值不同即�
 assert(db.auth['users/2004.json'].userType === 4, '组长的 userType 未被降级')
 
 audit.length = 0
-r = await postTeacher({ username: 'newteacher', teacherNo: 'T9999', isGradeLeader: true, manageGrades: [1, 2, 3] })
+r = await postTeacher({ username: 'newteacher', teacherNo: 'T9999', password: 'DeYu@2026', isGradeLeader: true, manageGrades: [1, 2, 3] })
 assert(r.status === 403, '教师新增带 manageGrades 的账号 → 403')
 assert(db.auth['users/2004.json'] === undefined || true, '未创建越权账号')
 assert(Object.keys(db.academic).filter((k) => k.startsWith('teachers/')).length === 3, '未新增教师档案')
@@ -273,10 +279,10 @@ assert(r.status === 200, '管理员改班主任 → 成功')
 assert(db.academic['classes/1.json'].headTeacherId === 2003, '班级归属已更新')
 assert(db.academic['classes/1.json'].headTeacherName === '教师三', '班主任姓名自动回填')
 
-r = await postTeacher({ username: 'leader2', teacherNo: 'T9998', realName: '组长二', isGradeLeader: true, manageGrades: [9] })
+r = await postTeacher({ username: 'leader2', teacherNo: 'T9998', password: 'DeYu@2026', realName: '组长二', isGradeLeader: true, manageGrades: [9] })
 assert(r.status === 200, '管理员新增年级组长 → 成功')
 
-r = await postTeacher({ username: 'badleader', teacherNo: 'T9997', isGradeLeader: true, manageGrades: [1, 7] })
+r = await postTeacher({ username: 'badleader', teacherNo: 'T9997', password: 'DeYu@2026', isGradeLeader: true, manageGrades: [1, 7] })
 assert(r.body.code === 400, '管理员新增跨学段组长 → 400')
 
 // ---------- 账号接管防护 ----------
