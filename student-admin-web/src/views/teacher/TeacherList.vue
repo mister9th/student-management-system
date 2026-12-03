@@ -81,8 +81,9 @@ const rules = computed<FormRules>(() => ({
 
 const columns: DataTableColumns<TeacherVO> = [
   // 收紧固定列宽，邮箱保持唯一弹性列吸收剩余；表格配 scroll-x 防挤压
-  { title: '工号', key: 'teacherNo', width: 80, ellipsis: true },
-  { title: '登录账号', key: 'username', width: 95, ellipsis: true, render: (row) => row.username || '-' },
+  { title: '工号', key: 'teacherNo', width: 80, ellipsis: true, render: (row) => h('span', { translate: 'no' }, row.teacherNo || '-') },
+  // translate=no：防止浏览器自动翻译把 teacher01 等账号译成「教师01」
+  { title: '登录账号', key: 'username', width: 95, ellipsis: true, render: (row) => h('span', { translate: 'no' }, row.username || '-') },
   { title: '姓名', key: 'realName', width: 70 },
   { title: '角色', key: 'userType', width: 90,
     render: (row) => h(NTag, { size: 'small', type: row.userType === 4 ? 'warning' : 'default' },

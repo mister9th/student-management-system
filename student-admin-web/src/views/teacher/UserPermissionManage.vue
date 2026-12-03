@@ -239,7 +239,7 @@ onMounted(async () => {
                   @click="selectUser(user)"
                 >
                   <div class="flex items-center justify-between gap-2">
-                    <span class="font-600">{{ user.realName }}（{{ user.username }}）</span>
+                    <span class="font-600">{{ user.realName }}（<span translate="no">{{ user.username }}</span>）</span>
                     <n-tag size="small" :type="roleTagType(user)">{{ roleText(user) }}</n-tag>
                   </div>
                 </div>
@@ -269,7 +269,7 @@ onMounted(async () => {
                   <span>
                     用户授权
                     <span v-if="selectedUser" style="font-size:12px;color:#888;margin-left:8px">
-                      当前用户：{{ selectedUser.realName }}（{{ selectedUser.username }}）
+                      当前用户：{{ selectedUser.realName }}（<span translate="no">{{ selectedUser.username }}</span>）
                     </span>
                   </span>
                   <n-button

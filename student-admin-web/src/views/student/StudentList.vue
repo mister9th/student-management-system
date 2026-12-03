@@ -91,8 +91,9 @@ const rules = computed<FormRules>(() => ({
 }))
 
 const columns: DataTableColumns<StudentVO> = [
-  { title: '学号', key: 'studentNo', width: 100 },
-  { title: '登录账号', key: 'username', width: 110, render: (row) => row.username || '-' },
+  { title: '学号', key: 'studentNo', width: 100, render: (row) => h('span', { translate: 'no' }, row.studentNo || '-') },
+  // translate=no：防止浏览器自动翻译把 student02 等账号译成「学生02」
+  { title: '登录账号', key: 'username', width: 110, render: (row) => h('span', { translate: 'no' }, row.username || '-') },
   { title: '姓名', key: 'realName', width: 90 },
   { title: '班级', key: 'className', width: 120 },
   {
