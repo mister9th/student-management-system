@@ -49,8 +49,45 @@ const REQUIRED_HEADERS = ['realName', 'studentNo', 'className'] as const
 /** 归一化表头：去空白/下划线/括号，转小写 */
 const normalizeHeader = (h: string) => String(h ?? '').replace(/[\s_\-_*（）()：:]/g, '').trim().toLowerCase()
 
+/** 表格读取结果（学生/教师导入共用） */
+export interface TableMatrixResult {
+  fileName: string
+  matrix: any[][]
+  error?: string
+}
+
+/**
+ * 读取 CSV / Excel 为二维数组（表头 + 数据行）。
+ * 学生与教师批量导入共用；Excel 解析库按需动态加载。
+ */
+export async function readTableMatrix(file: File): Promise<TableMatrixResult> {
+  const fileName = file.name || '未命名文件'
+  try {
+    const lower = fileName.toLowerCase()
+    const isCsv = /\.(csv|txt)$/.test(lower)
+    const isExcel = /\.(xlsx|xls)$/.test(lower)
+    if (!isCsv && !isExcel) return { fileName, matrix: [], error: '仅支持 .xlsx / .xls / .csv / .txt 文件' }
+
+    let matrix: any[][] = []
+    if (isCsv) {
+      matrix = parseCsv(await file.text())
+    } else {
+      // 按需加载：只有选择 .xlsx/.xls 时才下载，避免拖慢列表页
+      const XLSX = await import('xlsx')
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' })
+      const ws = wb.Sheets[wb.SheetNames[0]]
+      if (!ws) return { fileName, matrix: [], error: 'Excel 文件中没有可读取的工作表' }
+      matrix = XLSX.utils.sheet_to_json<any[]>(ws, { header: 1, defval: '', raw: false })
+    }
+    if (matrix.length < 2) return { fileName, matrix: [], error: '文件中没有数据行（第一行须为表头）' }
+    return { fileName, matrix }
+  } catch (e: any) {
+    return { fileName, matrix: [], error: `文件解析失败：${e?.message || '文件格式不正确'}` }
+  }
+}
+
 /** 简单 CSV 解析器：支持引号包裹、引号内逗号、CRLF、UTF-8 BOM */
-function parseCsv(text: string): string[][] {
+export function parseCsv(text: string): string[][] {
   const src = String(text || '').replace(/^\uFEFF/, '')
   const rows: string[][] = []
   let row: string[] = []
@@ -138,25 +175,11 @@ export async function parseStudentFile(
   classMap: Map<string, number>,
   autoPassword = true,
 ): Promise<StudentImportParseResult> {
-  const fileName = file.name || '未命名文件'
+  const table = await readTableMatrix(file)
+  const fileName = table.fileName
   try {
-    const lower = fileName.toLowerCase()
-    const isCsv = /\.(csv|txt)$/.test(lower)
-    const isExcel = /\.(xlsx|xls)$/.test(lower)
-    if (!isCsv && !isExcel) return { fileName, rows: [], error: '仅支持 .xlsx / .xls / .csv / .txt 文件' }
-
-    let matrix: any[][] = []
-    if (isCsv) {
-      matrix = parseCsv(await file.text())
-    } else {
-      // Excel 解析库按需加载：只有真正选择 .xlsx/.xls 时才下载，避免拖慢学生列表页
-      const XLSX = await import('xlsx')
-      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' })
-      const ws = wb.Sheets[wb.SheetNames[0]]
-      if (!ws) return { fileName, rows: [], error: 'Excel 文件中没有可读取的工作表' }
-      matrix = XLSX.utils.sheet_to_json<any[]>(ws, { header: 1, defval: '', raw: false })
-    }
-    if (matrix.length < 2) return { fileName, rows: [], error: '文件中没有数据行（第一行须为表头）' }
+    if (table.error) return { fileName, rows: [], error: table.error }
+    const matrix = table.matrix
 
     // 表头映射
     const header = matrix[0].map((h) => normalizeHeader(cellText(h)))

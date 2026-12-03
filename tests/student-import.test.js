@@ -128,8 +128,9 @@ assert(r.body.code === 200, '接口返回 200')
 assert(r.body.data.successCount === 1 && r.body.data.failCount === 0, '统计：1 成功 0 失败')
 assert(Object.keys(authBucket).some((k) => k.startsWith('users/')), '用户文档已写入')
 assert(Object.keys(academicBucket).some((k) => k.startsWith('students/')), '学生档案已写入')
-assert(authBucket['user-by-name/stu_a.json'], '登录账号唯一哨兵已写入')
-assert(academicBucket['student-no/20260001.json'], '学号唯一哨兵已写入')
+assert(authBucket['username/stu_a'], '登录账号去重哨兵已写入（与单个新增端点同键约定）')
+assert(authBucket['user-by-name/stu_a.json'], '按用户名索引文档已写入')
+assert(academicBucket['student-no/20260001'], '学号去重哨兵已写入')
 const studentDoc = Object.values(academicBucket).find((v) => v && v.studentNo === '20260001' && v.id)
 assert(studentDoc?.className === '三年级(1)班' && studentDoc?.stage === 1 && studentDoc?.grade === 3,
   '班级名称 / 学段 / 年级已从班级档案回填')
@@ -167,7 +168,7 @@ assert(r.body.data.successCount === 1 && r.body.data.failCount === 1
   && String(r.body.data.failures[0].reason).includes('本文件内重复'), '文件内登录账号重复 → 后一行失败')
 
 reset()
-authBucket['user-by-name/exists'] = { id: 100, username: 'exists' }
+authBucket['username/exists'] = { createdAt: Date.now() }
 r = await post([row({ username: 'exists' })])
 assert(r.body.data.failCount === 1 && String(r.body.data.failures[0].reason).includes('已存在'), '库内登录账号重复 → 失败')
 

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, h } from 'vue'
 import { NCard, NDataTable, NButton, NIcon, NSpace, NInput, NTag, NModal, NForm, NFormItem, NFormItemGi, NGrid, NSelect, useMessage, useDialog, NPopconfirm } from 'naive-ui'
-import { AddOutline, PencilOutline, TrashOutline, SearchOutline } from '@vicons/ionicons5'
+import { AddOutline, PencilOutline, TrashOutline, SearchOutline, CloudUploadOutline } from '@vicons/ionicons5'
 import type { DataTableColumns, FormInst, FormRules } from 'naive-ui'
 import { useAuthStore } from '@/store/auth'
 import request from '@/utils/request'
 import { GRADE_NAMES, gradeOptions } from '@/utils/k12'
 import { checkPasswordStrength } from '@/utils/password'
+import TeacherImportModal from './TeacherImportModal.vue'
 const authStore = useAuthStore()
 
 interface TeacherVO {
@@ -23,6 +24,7 @@ const pageSize = ref(10)
 const loading = ref(false)
 const searchName = ref('')
 const showModal = ref(false)
+const showImportModal = ref(false)
 const editingId = ref<number | null>(null)
 const formRef = ref<FormInst | null>(null)
 const gradeOpts = gradeOptions(null)
@@ -197,10 +199,19 @@ onMounted(loadData)
           </n-button>
           <n-button @click="searchName = ''; loadData()">重置</n-button>
         </div>
-        <n-button v-if="authStore.hasPermission('teacher:add')" type="success" @click="openAdd">
-          <template #icon><n-icon><add-outline /></n-icon></template>
-          新增教师
-        </n-button>
+        <div class="flex items-center gap-2">
+          <n-button v-if="authStore.hasPermission('teacher:add')" type="success" @click="openAdd">
+            <template #icon><n-icon><add-outline /></n-icon></template>
+            新增教师
+          </n-button>
+          <n-button
+            v-if="authStore.hasPermission('teacher:import') || authStore.hasPermission('teacher:add')"
+            @click="showImportModal = true"
+          >
+            <template #icon><n-icon><cloud-upload-outline /></n-icon></template>
+            批量导入
+          </n-button>
+        </div>
       </div>
 
       <n-data-table
@@ -271,5 +282,7 @@ onMounted(loadData)
         </div>
       </template>
     </n-modal>
+
+    <TeacherImportModal v-model:show="showImportModal" :is-admin="isAdmin" @imported="loadData" />
   </div>
 </template>

@@ -14,7 +14,7 @@ export const PERMISSION_LABELS: Record<string, string> = {
   'student:edit': '编辑学生', 'student:delete': '删除学生', 'student:import': '导入学生',
   'student:export': '导出学生',
   teacher: '教师管理模块', 'teacher:list': '查看教师列表', 'teacher:add': '新增教师',
-  'teacher:edit': '编辑教师', 'teacher:delete': '删除教师',
+  'teacher:edit': '编辑教师', 'teacher:delete': '删除教师', 'teacher:import': '导入教师',
   class: '班级管理模块', 'class:list': '查看班级列表', 'class:add': '新增班级',
   'class:edit': '编辑班级', 'class:delete': '删除班级',
   course: '课程管理模块', 'course:list': '查看课程列表', 'course:add': '新增课程',
