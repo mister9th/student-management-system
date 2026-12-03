@@ -57,6 +57,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '班级管理', icon: 'school-outline', permission: 'class:list' },
       },
       {
+        path: 'subject',
+        name: 'Subject',
+        component: () => import('@/views/course/SubjectList.vue'),
+        meta: { title: '科目管理', icon: 'book-outline', permission: 'course:list' },
+      },
+      {
         path: 'course',
         name: 'Course',
         component: () => import('@/views/course/CourseList.vue'),

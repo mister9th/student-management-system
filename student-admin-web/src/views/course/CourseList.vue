@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted, h } from 'vue'
 import { NCard, NDataTable, NButton, NIcon, NSpace, NTag, NModal, NForm, NFormItemGi, NGrid, NSelect, NInputNumber, useMessage, NPopconfirm } from 'naive-ui'
-import { AddOutline, PencilOutline, TrashOutline, SearchOutline } from '@vicons/ionicons5'
+import { AddOutline, PencilOutline, TrashOutline, SearchOutline, BookOutline } from '@vicons/ionicons5'
 import type { DataTableColumns, FormInst, FormRules } from 'naive-ui'
 import { useAuthStore } from '@/store/auth'
 import request from '@/utils/request'
 import { semesterOptions } from '@/utils/k12'
 import type { TeachingVO } from '@/types/api'
 const authStore = useAuthStore()
+const router = useRouter()
 
 const message = useMessage()
 const data = ref<TeachingVO[]>([])
@@ -145,10 +146,16 @@ onMounted(() => { loadData(); loadOptions() })
           </n-button>
           <n-button @click="filterSubjectId = null; page = 1; loadData()">重置</n-button>
         </div>
-        <n-button v-if="authStore.hasPermission('course:add')" type="success" @click="openAdd">
-          <template #icon><n-icon><add-outline /></n-icon></template>
-          新增授课关系
-        </n-button>
+        <div class="flex items-center gap-2">
+          <n-button @click="router.push('/subject')">
+            <template #icon><n-icon><book-outline /></n-icon></template>
+            科目字典
+          </n-button>
+          <n-button v-if="authStore.hasPermission('course:add')" type="success" @click="openAdd">
+            <template #icon><n-icon><add-outline /></n-icon></template>
+            新增授课关系
+          </n-button>
+        </div>
       </div>
 
       <n-data-table

@@ -104,7 +104,8 @@ const scoresForAssign = [
 ]
 const assignAcademic = {
   list: async ({ prefix }) => ({
-    blobs: (prefix === 'classes/' ? classes : scoresForAssign).map((d) => ({ key: `${prefix}${d.id}.json` })),
+    blobs: (prefix === 'courses/' ? [] : prefix === 'classes/' ? classes : scoresForAssign)
+      .map((d) => ({ key: `${prefix}${d.id}.json` })),
   }),
   get: async (key) => {
     const docs = String(key).startsWith('classes/') ? classes : scoresForAssign
@@ -117,7 +118,7 @@ const fail = (message, code) => ({ code, message })
 const json = (body) => body
 const buildAssignHandler = () => new Function(
   'S', 'ok', 'fail', 'json', 'bodyOf', 'ensureSeeded', 'requirePermission',
-  'num', 'buildScope', 'applyScope', 'rankPercentOf', 'assignDetail',
+  'num', 'buildScope', 'applyScope', 'rankPercentOf', 'assignDetail', 'getCourseCategories',
   asFunction(read(path.join(deploy, 'cloud-functions/api/selection/assign-score.js'))) + '\nreturn onRequest;',
 )(
   assignS, ok, fail, json,
@@ -126,6 +127,7 @@ const buildAssignHandler = () => new Function(
   async () => scope, applyScope,
   (raw, raws) => raws.filter((x) => x > raw).length / raws.length,
   (raw, rp) => ({ rankPercent: rp, assignedScore: raw, level: 'C' }),
+  async () => ({ nonElectiveSubjectIds: [1, 2, 3] }),
 )
 const assignRes = await buildAssignHandler()({ request: { method: 'POST' } })
 const assignIds = (assignRes.data || []).flatMap((g) => g.list.map((r) => r.studentId))

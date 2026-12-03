@@ -8,7 +8,8 @@ import { CheckmarkCircleOutline, RefreshOutline, SparklesOutline } from '@vicons
 import { useAuthStore } from '@/store/auth'
 import { semesterOptions } from '@/utils/k12'
 import {
-  PRIMARY_OPTIONS, SECONDARY_OPTIONS, comboOf, getIntent, submitIntent, withdrawIntent,
+  PRIMARY_OPTIONS, SECONDARY_OPTIONS, comboOfWith, categoryNamesOf, fetchSubjectCategories,
+  getIntent, submitIntent, withdrawIntent,
 } from '@/api/selection'
 import type { IntentVO } from '@/types/api'
 
@@ -23,9 +24,20 @@ const current = ref<IntentVO | null>(null)
 const loading = ref(false)
 const submitting = ref(false)
 
-const comboPreview = computed(() => comboOf(primary.value, secondary.value))
-const primaryOptions = PRIMARY_OPTIONS.map((p) => ({ label: p, value: p }))
-const secondaryOptions = SECONDARY_OPTIONS.map((s) => ({ label: s, value: s }))
+const primaryOptions = ref<string[]>([...PRIMARY_OPTIONS])
+const secondaryOptions = ref<string[]>([...SECONDARY_OPTIONS])
+const comboPreview = computed(() => comboOfWith(primary.value, secondary.value, secondaryOptions.value))
+
+/** 科目分类由管理员在科目字典里配置；科目改名 / 新增后这里自动同步 */
+const loadCategories = async () => {
+  try {
+    const cfg = await fetchSubjectCategories()
+    const p = categoryNamesOf(cfg, 'primarySubjectIds')
+    const s = categoryNamesOf(cfg, 'secondarySubjectIds')
+    if (p.length) primaryOptions.value = p
+    if (s.length) secondaryOptions.value = s
+  } catch { /* 配置读取失败时沿用默认科目 */ }
+}
 
 const submitted = computed(() => current.value?.status === 1 && current.value?.semester === semester.value)
 
@@ -66,8 +78,8 @@ const loadData = async () => {
 }
 
 const doSubmit = async () => {
-  if (!primary.value) { message.warning('请首选「物理」或「历史」'); return }
-  if (secondary.value.length !== 2) { message.warning('请从化学/生物/政治/地理中选择 2 科'); return }
+  if (!primary.value) { message.warning(`请首选「${primaryOptions.value.join('」或「')}」`); return }
+  if (secondary.value.length !== 2) { message.warning(`请从${secondaryOptions.value.join('/')}中选择 2 科`); return }
   submitting.value = true
   try {
     await submitIntent({ primary: primary.value, secondary: secondary.value, semester: semester.value })
@@ -84,7 +96,7 @@ const doWithdraw = async () => {
   } catch (e: any) { message.error(e.message) }
 }
 
-onMounted(loadData)
+onMounted(() => { loadData(); loadCategories() })
 </script>
 
 <template>
@@ -95,7 +107,7 @@ onMounted(loadData)
           <n-icon size="22" color="#2080F0"><sparkles-outline /></n-icon>
           <div>
             <h3 class="text-lg font-semibold">选科意愿</h3>
-            <p class="text-xs text-gray-400 mt-0.5">3+1+2 选科：物理/历史二选一，化学/生物/政治/地理四选二</p>
+            <p class="text-xs text-gray-400 mt-0.5">3+1+2 选科：{{ primaryOptions.join('/') }}二选一，{{ secondaryOptions.join('/') }}四选二</p>
           </div>
         </div>
         <n-space>
@@ -120,8 +132,8 @@ onMounted(loadData)
         <n-form-item label="首选科目（2 选 1）">
           <n-radio-group v-model:value="primary">
             <n-space :size="12">
-              <n-radio-button v-for="p in primaryOptions" :key="p.value" :value="p.value">
-                {{ p.label }}
+              <n-radio-button v-for="p in primaryOptions" :key="p" :value="p">
+                {{ p }}
               </n-radio-button>
             </n-space>
           </n-radio-group>
@@ -130,8 +142,8 @@ onMounted(loadData)
         <n-form-item label="再选科目（4 选 2）">
           <n-checkbox-group :value="secondary" @update:value="onSecondaryChange">
             <n-space :size="12">
-              <n-checkbox v-for="s in secondaryOptions" :key="s.value" :value="s.value">
-                {{ s.label }}
+              <n-checkbox v-for="s in secondaryOptions" :key="s" :value="s">
+                {{ s }}
               </n-checkbox>
             </n-space>
           </n-checkbox-group>

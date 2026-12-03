@@ -80,6 +80,8 @@ export interface CourseVO {
   semester?: string
   maxStudent?: number
   status: number
+  /** 启用状态（独立于 status 课程进度；老数据缺省视为启用） */
+  enabled?: boolean
   createTime?: string
   updateTime?: string
 }

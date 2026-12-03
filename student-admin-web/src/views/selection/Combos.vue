@@ -30,9 +30,9 @@ const selectedCombo = ref<string>('')
 const rows = computed<ComboRow[]>(() => {
   const raw: any = result.value || {}
   const list: any[] = raw.combos || raw.list || raw.distribution || []
-  const map = new Map<string, number>()
-  list.forEach((x) => map.set(x.combo, Number(x.count || 0)))
-  return ALL_COMBOS.map((c) => ({ combo: c, count: map.get(c) || 0 }))
+  // 后端已按科目配置动态生成全部组合；仅在其为空时回退到默认字典
+  if (!list.length) return ALL_COMBOS.map((c) => ({ combo: c, count: 0 }))
+  return list.map((x) => ({ combo: String(x.combo || ''), count: Number(x.count || 0) }))
 })
 const maxCount = computed(() => Math.max(1, ...rows.value.map((r) => r.count)))
 const totalStudents = computed(() => Number(result.value?.totalStudents || 0))
@@ -96,7 +96,7 @@ const loadData = async () => {
     result.value = res || { combos: [] }
     if (!selectedCombo.value) {
       const top = [...rows.value].sort((a, b) => b.count - a.count)[0]
-      selectedCombo.value = top?.combo || ALL_COMBOS[0]
+      selectedCombo.value = top?.combo || rows.value[0]?.combo || ''
     }
   } catch (e: any) {
     message.error(e.message)
