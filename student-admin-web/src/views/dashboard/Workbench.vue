@@ -86,7 +86,6 @@ onMounted(reloadAll)
           <span class="mx-2 opacity-50">·</span>
           数据截至：{{ stats.dataAsOf || '暂无成绩数据' }}
         </p>
-        <p class="text-xs text-gray-400 mt-1">{{ stats.scopeLabel }}</p>
       </div>
       <n-button size="small" quaternary :loading="statsLoading" @click="reloadAll">
         <template #icon><n-icon><refresh-outline /></n-icon></template>
