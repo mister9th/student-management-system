@@ -241,6 +241,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/system/SystemConfig.vue'),
         meta: { title: '系统设置', icon: 'settings-outline', permission: 'system:config' },
       },
+      {
+        path: 'system/grade-dictionary',
+        name: 'GradeDictionary',
+        component: () => import('@/views/system/GradeDictionary.vue'),
+        meta: { title: '年级字典', icon: 'school-outline', permission: 'system:config' },
+      },
     ],
   },
 ]

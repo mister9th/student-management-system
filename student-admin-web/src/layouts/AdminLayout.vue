@@ -142,6 +142,15 @@ const menuOptions = computed(() => [
         show: authStore.hasPermission('permission:manage') },
     ],
   },
+  // 基础字典分组：年级名称等可配置字典，父项不可点
+  {
+    label: '基础字典', key: 'dictionary-group', icon: () => h(BookOutline),
+    show: authStore.hasPermission('system:config'),
+    children: [
+      { label: '年级字典', key: '/system/grade-dictionary', icon: () => h(SchoolOutline),
+        show: authStore.hasPermission('system:config') },
+    ],
+  },
   { label: '系统设置', key: '/system', icon: () => h(SettingsOutline), show: authStore.hasPermission('system:config') },
 ].map(m => m.children ? { ...m, children: m.children.filter(c => c.show !== false) } : m).filter(m => m.show !== false))
 
@@ -288,6 +297,7 @@ const breadcrumbItems = computed(() => {
   // profile 含 'file' 子串，必须放在 file 分支之前，否则个人中心被误判为文件管理
   else if (path.includes('profile')) items.push({ label: '个人中心', key: 'profile' })
   else if (path.includes('file')) items.push({ label: '文件管理', key: 'file' })
+  else if (path.includes('grade-dictionary')) items.push({ label: '年级字典', key: 'grade-dictionary' })
   else if (path.includes('system')) items.push({ label: '系统设置', key: 'system' })
   else if (path.includes('data-screen')) items.push({ label: '数据大屏', key: 'data-screen' })
   return items
