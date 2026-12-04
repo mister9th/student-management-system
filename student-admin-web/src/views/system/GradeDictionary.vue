@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 年级字典管理：12 个年级显示名可配置，保存后全局年级展示/下拉/AI评语同步生效 */
 import { ref, onMounted } from 'vue'
-import { NAlert, NButton, NCard, NForm, NFormItem, NInput, useMessage } from 'naive-ui'
+import { NButton, NCard, NForm, NFormItem, NInput, useMessage } from 'naive-ui'
 import request from '@/utils/request'
 import { GRADE_NAMES, loadGradeDictionary, resetGradeNamesInMemory } from '@/utils/k12'
 
@@ -64,10 +64,6 @@ onMounted(loadConfig)
       <h2 class="text-2xl font-bold">年级管理</h2>
       <p class="text-gray-500 mt-1">配置 12 个年级的显示名称。保存后全站年级下拉、列表、AI 评语、通知范围描述同步生效。</p>
     </div>
-
-    <n-alert type="info" :bordered="false" class="mb-5">
-      年级编号（1-12）固定不变，这里只改显示名称。例如把「高一」改成「高中一年级」后，所有页面的年级展示都会随之更新。
-    </n-alert>
 
     <div class="grid grid-cols-3 gap-5">
       <n-card v-for="group in STAGE_GROUPS" :key="group.label" :title="group.label">

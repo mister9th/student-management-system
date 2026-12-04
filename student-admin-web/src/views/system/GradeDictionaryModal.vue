@@ -4,7 +4,7 @@
  * 与独立页 /system/grade-dictionary 共用同一后端端点，保存后全站年级展示立即生效。
  */
 import { ref, watch } from 'vue'
-import { NAlert, NButton, NCard, NForm, NFormItem, NInput, NModal, useMessage } from 'naive-ui'
+import { NButton, NCard, NForm, NFormItem, NInput, NModal, useMessage } from 'naive-ui'
 import request from '@/utils/request'
 import { GRADE_NAMES, loadGradeDictionary, resetGradeNamesInMemory } from '@/utils/k12'
 
@@ -70,9 +70,6 @@ const restore = async () => {
   <n-modal :show="show" preset="card" title="年级管理" style="width: 860px; max-width: 95vw"
     :mask-closable="!saving" @update:show="close">
     <div class="flex flex-col gap-4">
-      <n-alert type="info" :bordered="false">
-        年级编号（1-12）固定不变，只改显示名称。保存后全站年级下拉、列表、AI 评语、通知范围描述同步生效。
-      </n-alert>
       <div class="grid grid-cols-3 gap-4">
         <n-card v-for="group in STAGE_GROUPS" :key="group.label" :title="group.label" size="small">
           <template #header-extra>
