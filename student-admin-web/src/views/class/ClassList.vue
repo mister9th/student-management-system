@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, h } from 'vue'
-import { useRouter } from 'vue-router'
+import GradeDictionaryModal from '@/views/system/GradeDictionaryModal.vue'
 import { NCard, NDataTable, NButton, NIcon, NSpace, NInput, NTag, NModal, NForm, NFormItemGi, NGrid, NInputNumber, NSelect, useMessage, NPopconfirm } from 'naive-ui'
 import { AddOutline, PencilOutline, TrashOutline, SearchOutline } from '@vicons/ionicons5'
 import type { DataTableColumns, FormInst, FormRules } from 'naive-ui'
@@ -10,7 +10,7 @@ import { STAGES, gradeLabel, stageOptions, gradeOptions } from '@/utils/k12'
 import { COMBO_OPTIONS } from '@/api/selection'
 import type { ClassVO } from '@/types/api'
 const authStore = useAuthStore()
-const router = useRouter()
+const showGradeModal = ref(false)
 
 // 班主任（headTeacherId）属于身份属性：只能由管理员指派。
 // 后端已独立拒绝非管理员写入（403 + 审计），前端置灰只是第二道提示与体验优化。
@@ -247,7 +247,7 @@ onMounted(() => { loadData(); loadTeachers(); loadBaseClasses() })
           <n-button @click="resetSearch">重置</n-button>
         </div>
         <n-space>
-          <n-button v-if="isAdmin" @click="router.push('/system/grade-dictionary')">年级管理</n-button>
+          <n-button v-if="isAdmin" @click="showGradeModal = true">年级管理</n-button>
           <n-button v-if="authStore.hasPermission('class:add')" type="success" @click="openAdd">
             <template #icon><n-icon><add-outline /></n-icon></template>
             新增班级
@@ -315,5 +315,7 @@ onMounted(() => { loadData(); loadTeachers(); loadBaseClasses() })
         </div>
       </template>
     </n-modal>
+
+    <GradeDictionaryModal v-model:show="showGradeModal" />
   </div>
 </template>
