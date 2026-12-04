@@ -61,7 +61,7 @@ onMounted(loadConfig)
 <template>
   <div>
     <div class="mb-5">
-      <h2 class="text-2xl font-bold">年级字典</h2>
+      <h2 class="text-2xl font-bold">年级管理</h2>
       <p class="text-gray-500 mt-1">配置 12 个年级的显示名称。保存后全站年级下拉、列表、AI 评语、通知范围描述同步生效。</p>
     </div>
 

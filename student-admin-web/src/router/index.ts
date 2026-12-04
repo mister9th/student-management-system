@@ -245,7 +245,7 @@ const routes: RouteRecordRaw[] = [
         path: 'system/grade-dictionary',
         name: 'GradeDictionary',
         component: () => import('@/views/system/GradeDictionary.vue'),
-        meta: { title: '年级字典', icon: 'school-outline', permission: 'system:config' },
+        meta: { title: '年级管理', icon: 'school-outline', permission: 'system:config' },
       },
     ],
   },
