@@ -3,6 +3,7 @@ import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/store/auth'
 import { useThemeStore } from '@/store/theme'
+import { useConfigStore } from '@/store/config'
 import { useMessage } from 'naive-ui'
 import type { FormInst, FormRules } from 'naive-ui'
 import { NIcon } from 'naive-ui'
@@ -11,6 +12,7 @@ import { SchoolSharp, SparklesOutline, AnalyticsOutline, ChatbubblesOutline, Ale
 const router = useRouter()
 const authStore = useAuthStore()
 const themeStore = useThemeStore()
+const configStore = useConfigStore()
 const message = useMessage()
 const loading = ref(false)
 const formRef = ref<FormInst | null>(null)
@@ -135,7 +137,7 @@ onUnmounted(() => window.removeEventListener('mousemove', onMouseMove))
           <div class="icon-float">
             <n-icon size="56" color="#fff" class="mb-4"><school-sharp /></n-icon>
           </div>
-          <h1 class="text-3xl font-bold mb-2 text-white title-glow">AI 智慧学生管理系统</h1>
+          <h1 class="text-3xl font-bold mb-2 text-white title-glow">{{ configStore.siteName }}</h1>
           <p class="text-blue-200">企业级 AI 驱动的智慧教育管理平台</p>
         </div>
 

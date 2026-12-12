@@ -7,9 +7,11 @@ import { zhCN, dateZhCN } from 'naive-ui'
 import { useRouter } from 'vue-router'
 import request from '@/utils/request'
 import { loadGradeDictionary } from '@/utils/k12'
+import { useConfigStore } from '@/store/config'
 
 const themeStore = useThemeStore()
 const authStore = useAuthStore()
+const configStore = useConfigStore()
 const router = useRouter()
 const theme = computed(() => (themeStore.darkMode ? darkTheme : null))
 
@@ -24,7 +26,13 @@ watch(() => themeStore.darkMode, (val) => {
 // 年级名称后台可配置：登录态就绪后拉取一次字典，所有年级展示/下拉自动用配置名。
 // request 的拦截器会在 401 时跳登录，未登录时不主动调用。
 watch(() => authStore.userInfo?.id, (uid) => {
-  if (uid) loadGradeDictionary((url) => request.get(url))
+  if (uid) {
+    loadGradeDictionary((url) => request.get(url))
+    configStore.refresh()
+  } else {
+    // 未登录（登录页）：只拉公开的站点品牌信息
+    configStore.refresh(true)
+  }
 }, { immediate: true })
 
 onMounted(async () => {

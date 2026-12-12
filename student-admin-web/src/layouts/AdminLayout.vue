@@ -3,6 +3,7 @@ import { computed, h } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useThemeStore } from '@/store/theme'
 import { useAuthStore } from '@/store/auth'
+import { useConfigStore } from '@/store/config'
 import {
   NIcon,
   NLayout,
@@ -46,6 +47,7 @@ const router = useRouter()
 const route = useRoute()
 const themeStore = useThemeStore()
 const authStore = useAuthStore()
+const configStore = useConfigStore()
 
 const menuOptions = computed(() => [
   { label: '工作台', key: '/dashboard', icon: () => h(GridOutline), show: authStore.hasPermission('dashboard') },
@@ -307,10 +309,14 @@ const breadcrumbItems = computed(() => {
       :style="{ background: 'var(--n-color)' }"
     >
       <div class="flex items-center justify-center h-16 border-b border-gray-200/20">
-        <n-icon size="28" color="#2080F0" v-if="!themeStore.collapsed">
+        <img v-if="configStore.logo && !themeStore.collapsed" :src="configStore.logo" alt="logo"
+          class="h-8 max-w-32 object-contain" />
+        <n-icon v-else-if="!themeStore.collapsed" size="28" color="#2080F0">
           <school-sharp />
         </n-icon>
-        <span v-if="!themeStore.collapsed" class="text-xl font-bold ml-2" style="color:#2080F0">智慧学生管理</span>
+        <span v-if="!themeStore.collapsed" class="text-xl font-bold ml-2 truncate" style="color:#2080F0">
+          {{ configStore.siteName }}
+        </span>
         <n-icon size="24" color="#2080F0" v-else>
           <school-sharp />
         </n-icon>

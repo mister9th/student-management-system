@@ -7,6 +7,7 @@
  */
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
+import { useConfigStore } from '@/store/config'
 import { NAlert, NButton, NIcon, NSelect, NSpin, useMessage } from 'naive-ui'
 import {
   SchoolSharp, AnalyticsOutline, BookOutline, TrendingUpOutline, WarningOutline,
@@ -16,6 +17,7 @@ import * as echarts from 'echarts'
 import request from '@/utils/request'
 
 const router = useRouter()
+const configStore = useConfigStore()
 const message = useMessage()
 
 const SCORE_BANDS = ['优秀', '良好', '合格', '待提高']
@@ -164,7 +166,7 @@ const deltaText = (v: number, unit = '') => `${v > 0 ? '▲ +' : v < 0 ? '▼ ' 
     <div class="text-center mb-6">
       <div class="flex items-center justify-center gap-3 mb-2">
         <n-icon size="36" color="#60A5FA"><school-sharp /></n-icon>
-        <h1 class="text-3xl font-bold text-white tracking-wider">AI 智慧学生管理系统 · 数据大屏</h1>
+        <h1 class="text-3xl font-bold text-white tracking-wider">{{ configStore.siteName }} · 数据大屏</h1>
       </div>
       <p class="text-blue-300 mt-2">
         统计学期：{{ data.statisticsSemester || '全部' }}

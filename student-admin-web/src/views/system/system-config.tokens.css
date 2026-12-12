@@ -1,0 +1,20 @@
+/**
+ * 系统设置页最小语义 Token
+ * ------------------------------------------------------------------
+ * 设计原则：控制台式、信息可扫描、状态明确。
+ * 只收本页原有的 5 个散落色值，不扩散到全局（小范围修复不必新建全局系统）。
+ * 颜色走 CSS 变量，暗黑模式由 Naive UI 主题变量兜底；此处只定义语义映射。
+ */
+:root {
+  --setting-accent: #2080F0;      /* 基本设置：主色 */
+  --setting-ai: #7C3AED;          /* AI 设置：紫色 */
+  --setting-toggle: #18A058;      /* 功能开关：绿 */
+  --setting-security: #D03050;    /* 安全设置：红 */
+  --setting-exam: #F0A020;        /* 考试排名：橙 */
+}
+
+.setting-icon--accent { color: var(--setting-accent); }
+.setting-icon--ai { color: var(--setting-ai); }
+.setting-icon--toggle { color: var(--setting-toggle); }
+.setting-icon--security { color: var(--setting-security); }
+.setting-icon--exam { color: var(--setting-exam); }
