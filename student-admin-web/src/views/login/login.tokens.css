@@ -1,0 +1,79 @@
+/**
+ * 登录页语义 Token（B 方案：数据即主角）
+ * ------------------------------------------------------------------
+ * 深色静态底 + 网格/成绩条纹理，不用流动渐变/粒子/发光。
+ * 只服务登录页；页面只消费 semantic 层，不散落硬编码。
+ */
+.login-page {
+  --login-bg: #0a0f1e;
+  --login-grid: rgba(255, 255, 255, 0.04);
+  --login-glow: rgba(32, 128, 240, 0.22);
+  --login-text: #ffffff;
+  --login-text-muted: #93c5fd;
+  --login-text-dim: #9ca3af;
+  --login-feature-bg: rgba(20, 32, 56, 0.8);
+  --login-feature-border: rgba(96, 165, 250, 0.3);
+  --login-form-bg: rgba(14, 22, 40, 0.95);
+  --login-form-border: rgba(96, 165, 250, 0.32);
+  --login-accent: #60a5fa;
+  --login-bar: #2080f0;
+  --login-danger: #f87171;
+  --login-success: #34d399;
+
+  background: var(--login-bg);
+}
+
+/* 静态网格 + 成绩条纹理（取代粒子与流动渐变） */
+.login-page .login-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 39px, var(--login-grid) 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 59px, var(--login-grid) 59px 60px),
+    radial-gradient(ellipse 55% 45% at 22% 50%, var(--login-glow), transparent 70%);
+}
+
+/* 成绩条装饰：用真实"分布"意象做首屏主角 */
+.login-page .score-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 48px;
+  margin: 20px 0 8px;
+}
+.login-page .score-bars i {
+  display: block;
+  width: 16px;
+  background: var(--login-bar);
+  border-radius: 3px 3px 0 0;
+  opacity: 0.85;
+}
+.login-page .score-bars i:last-child { opacity: 0.45; }
+
+.login-page .hero-title { color: var(--login-text); letter-spacing: 0.02em; }
+.login-page .hero-sub { color: var(--login-text-muted); }
+.login-page .hero-desc { color: var(--login-text-dim); }
+.login-page .feature-card {
+  background: var(--login-feature-bg);
+  border: 1px solid var(--login-feature-border);
+}
+.login-page .form-card {
+  background: var(--login-form-bg);
+  border: 1px solid var(--login-form-border);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+.login-page .form-title { color: var(--login-text); }
+.login-page .hero-icon { color: var(--login-accent); }
+.login-page .ico-info { color: var(--login-accent); }
+.login-page .ico-danger { color: var(--login-danger); }
+.login-page .ico-success { color: var(--login-success); }
+
+/* 减少动态效果：用户开启 reduced-motion 时关闭所有入场动效 */
+@media (prefers-reduced-motion: reduce) {
+  .login-page *, .login-page *::before, .login-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

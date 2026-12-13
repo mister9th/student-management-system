@@ -1,0 +1,23 @@
+/**
+ * 工作台语义 Token（B 方案：待办优先）
+ * 第一张 KPI 卡是"今天最该做的事"，用强调色左边框 + 淡底让它成为视觉焦点。
+ */
+.workbench {
+  --wb-focus-color: #d03050;
+  --wb-focus-bg: linear-gradient(100deg, rgba(208, 48, 80, 0.09), transparent 70%);
+  --wb-focus-shadow: 0 4px 18px rgba(208, 48, 80, 0.1);
+  --wb-card-border: rgba(0, 0, 0, 0.07);
+}
+
+/* 待办优先卡：左边框 + 淡红底 */
+.workbench .kpi-focus {
+  border-left: 4px solid var(--wb-focus-color) !important;
+  background: var(--wb-focus-bg) !important;
+  box-shadow: var(--wb-focus-shadow) !important;
+}
+
+/* 其余 KPI 卡降权：去阴影、细边框 */
+.workbench .kpi-secondary {
+  box-shadow: none !important;
+  border: 1px solid var(--wb-card-border) !important;
+}

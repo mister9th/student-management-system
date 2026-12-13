@@ -12,6 +12,7 @@ import { NCard, NGrid, NGi, NStatistic, NButton, NSpace, NTag, NIcon, NTimeline,
 import { useThemeStore } from '@/store/theme'
 import { aiRiskWarning } from '@/api/ai'
 import request from '@/utils/request'
+import './workbench.tokens.css'
 import type { RiskWarningVO } from '@/types/api'
 import {
   PeopleOutline, PersonOutline, BookOutline, SchoolOutline, AnalyticsOutline,
@@ -76,7 +77,7 @@ onMounted(reloadAll)
 </script>
 
 <template>
-  <div>
+  <div class="workbench">
     <!-- 欢迎区 + 时间/口径说明 -->
     <div class="mb-6 flex items-start justify-between flex-wrap gap-3">
       <div>
@@ -100,7 +101,7 @@ onMounted(reloadAll)
     <!-- 主视觉 KPI：待办优先，其次基础计数 -->
     <n-grid :cols="4" :x-gap="16" :y-gap="16" class="mb-6">
       <n-gi>
-        <n-card class="cursor-pointer hover:shadow-lg transition-shadow" @click="router.push('/homework')">
+        <n-card class="kpi-focus cursor-pointer transition-shadow" @click="router.push('/homework')">
           <div class="flex items-center justify-between">
             <div>
               <n-statistic title="待我处理" :value="pendingTotal" />
@@ -111,7 +112,7 @@ onMounted(reloadAll)
         </n-card>
       </n-gi>
       <n-gi>
-        <n-card class="hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/student')">
+        <n-card class="kpi-secondary cursor-pointer transition-shadow" @click="router.push('/student')">
           <div class="flex items-center justify-between">
             <div><n-statistic title="学生总数" :value="studentCount.toLocaleString()" /></div>
             <n-icon size="36" color="#2080F0"><people-outline /></n-icon>
@@ -119,7 +120,7 @@ onMounted(reloadAll)
         </n-card>
       </n-gi>
       <n-gi>
-        <n-card class="hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/teacher')">
+        <n-card class="kpi-secondary cursor-pointer transition-shadow" @click="router.push('/teacher')">
           <div class="flex items-center justify-between">
             <div><n-statistic title="教师总数" :value="teacherCount.toLocaleString()" /></div>
             <n-icon size="36" color="#18A058"><person-outline /></n-icon>
@@ -127,7 +128,7 @@ onMounted(reloadAll)
         </n-card>
       </n-gi>
       <n-gi>
-        <n-card class="hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/class')">
+        <n-card class="kpi-secondary cursor-pointer transition-shadow" @click="router.push('/class')">
           <div class="flex items-center justify-between">
             <div><n-statistic title="班级数量" :value="classCount.toLocaleString()" /></div>
             <n-icon size="36" color="#F0A020"><school-outline /></n-icon>
