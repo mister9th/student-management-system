@@ -4,7 +4,7 @@
  * 调子：控制台式、信息可扫描、状态明确。
  * 每个设置项标注真实作用域，摆设项已全部接真实逻辑（见 tests/system-config.test.js）。
  */
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import {
   NCard, NForm, NFormItem, NInput, NInputNumber, NButton, NSwitch, NSelect,
   NIcon, useMessage, NTag, NSpace,
@@ -22,6 +22,9 @@ const message = useMessage()
 const configStore = useConfigStore()
 const loading = ref(false)
 const saving = ref(false)
+const testingAI = ref(false)
+const aiTestResult = ref<{ ok: boolean; reason: string; message: string } | null>(null)
+const savedAi = ref({ aiModel: '', aiApiUrl: '', aiApiKey: '' })
 const config = ref({
   siteName: 'AI 智慧学生管理系统',
   logo: '',
@@ -46,6 +49,12 @@ const loadConfig = async () => {
       Object.assign(config.value, res)
       // GET 不回传明文：Key 输入框始终保持空，留空=不修改
       config.value.aiApiKey = ''
+      savedAi.value = {
+        aiModel: config.value.aiModel,
+        aiApiUrl: config.value.aiApiUrl,
+        aiApiKey: '',
+      }
+      aiTestResult.value = null
     }
   } catch { /* 错误态由保存时提示 */ }
   finally { loading.value = false }
@@ -66,6 +75,24 @@ const save = async () => {
   } catch (e: any) {
     message.error(e.message || '保存失败，请检查后端服务是否已启动')
   } finally { saving.value = false }
+}
+
+// AI 表单有未保存改动：测试用的是「当前生效配置」而非表单里的新值
+const aiDirty = computed(() =>
+  config.value.aiModel !== savedAi.value.aiModel ||
+  config.value.aiApiUrl !== savedAi.value.aiApiUrl ||
+  config.value.aiApiKey !== savedAi.value.aiApiKey,
+)
+
+const testAI = async () => {
+  testingAI.value = true
+  aiTestResult.value = null
+  try {
+    const res: any = await request.post('/ai/test-connection')
+    aiTestResult.value = { ok: Boolean(res?.ok), reason: String(res?.reason || 'unknown'), message: String(res?.message || '') }
+  } catch (e: any) {
+    aiTestResult.value = { ok: false, reason: 'request-failed', message: e?.message || '测试请求失败' }
+  } finally { testingAI.value = false }
 }
 
 const rankModeOptions = [
@@ -140,12 +167,15 @@ onMounted(async () => { await Promise.all([loadConfig(), loadExamSettings()]) })
       <!-- AI 服务 -->
       <n-card>
         <template #header>
-          <div class="flex items-center gap-2">
-            <n-icon size="18" class="setting-icon--ai"><sparkles-outline /></n-icon>
-            <span class="font-semibold">AI 服务</span>
-            <n-tag size="small" :type="config.aiConfiguredSource === 'custom' ? 'success' : 'default'" :bordered="false">
-              {{ config.aiConfiguredSource === 'custom' ? '自定义覆盖' : '环境变量' }}
-            </n-tag>
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <n-icon size="18" class="setting-icon--ai"><sparkles-outline /></n-icon>
+              <span class="font-semibold">AI 服务</span>
+              <n-tag size="small" :type="config.aiConfiguredSource === 'custom' ? 'success' : 'default'" :bordered="false">
+                {{ config.aiConfiguredSource === 'custom' ? '自定义覆盖' : '环境变量' }}
+              </n-tag>
+            </div>
+            <n-button size="small" secondary type="primary" :loading="testingAI" @click="testAI">测试连接</n-button>
           </div>
         </template>
         <n-form label-placement="left" label-width="110" size="small">
@@ -163,6 +193,12 @@ onMounted(async () => { await Promise.all([loadConfig(), loadExamSettings()]) })
         <div class="flex items-center gap-1 text-xs text-gray-400 mt-1">
           <n-icon size="13"><information-circle-outline /></n-icon>
           作用于全部 AI 端点；留空字段不覆盖，环境变量始终兜底
+        </div>
+        <div v-if="aiDirty" class="text-xs text-amber-500 mt-2">
+          有未保存的修改：测试连接验证的是当前已生效的配置
+        </div>
+        <div v-if="aiTestResult" class="mt-2 text-xs" :class="aiTestResult.ok ? 'text-green-500' : 'text-red-500'">
+          {{ aiTestResult.ok ? '✓' : '✕' }} {{ aiTestResult.message }}
         </div>
       </n-card>
 
