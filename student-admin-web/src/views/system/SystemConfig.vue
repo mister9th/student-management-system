@@ -24,6 +24,32 @@ const loading = ref(false)
 const saving = ref(false)
 const testingAI = ref(false)
 const aiTestResult = ref<{ ok: boolean; reason: string; message: string } | null>(null)
+const fetchingModels = ref(false)
+const aiFetchResult = ref<{ ok: boolean; message: string } | null>(null)
+const pulledModels = ref<string[]>([])
+
+// EdgeOne 官方内置模型（免密钥，@makers/ 前缀），来自 edgeone.ai 文档 211330463446065152
+const BUILTIN_MODELS = [
+  '@makers/hy4', '@makers/hy4-flash', '@makers/hy3',
+  '@makers/deepseek-flash', '@makers/deepseek-v4-pro',
+  '@makers/minimax-m3', '@makers/minimax-m2.7',
+  '@makers/kimi-k2.6', '@makers/zhuque-text', '@makers/jev',
+]
+const modelOptions = computed(() => {
+  const builtin = BUILTIN_MODELS.map((id) => ({ label: `${id}　(内置·免密钥)`, value: id }))
+  const pulled = pulledModels.value
+    .filter((id) => !BUILTIN_MODELS.includes(id))
+    .map((id) => ({ label: `${id}　(拉取)`, value: id }))
+  // 手填的自定义值也要在下拉里保留，否则 select 显示不出
+  const current = config.value.aiModel
+  const extra = current && !BUILTIN_MODELS.includes(current) && !pulledModels.value.includes(current)
+    ? [{ label: `${current}　(自定义)`, value: current }] : []
+  return [
+    { type: 'group', label: 'EdgeOne 内置模型', key: 'builtin', children: builtin },
+    ...(pulled.length ? [{ type: 'group', label: '服务拉取', key: 'pulled', children: pulled }] : []),
+    ...extra,
+  ]
+})
 const savedAi = ref({ aiModel: '', aiApiUrl: '', aiApiKey: '' })
 const config = ref({
   siteName: 'AI 智慧学生管理系统',
@@ -93,6 +119,26 @@ const testAI = async () => {
   } catch (e: any) {
     aiTestResult.value = { ok: false, reason: 'request-failed', message: e?.message || '测试请求失败' }
   } finally { testingAI.value = false }
+}
+
+// 拉取模型列表：用表单当前填的地址/Key（未保存也能拉），仅本次请求不落库
+const fetchModels = async () => {
+  fetchingModels.value = true
+  aiFetchResult.value = null
+  try {
+    const res: any = await request.post('/ai/models', {
+      baseURL: config.value.aiApiUrl || '',
+      apiKey: config.value.aiApiKey || '',
+    })
+    if (res?.ok && Array.isArray(res.models)) {
+      pulledModels.value = res.models
+      aiFetchResult.value = { ok: true, message: res.message || `拉取到 ${res.models.length} 个模型` }
+    } else {
+      aiFetchResult.value = { ok: false, message: res?.message || '拉取失败，请手动填写模型名' }
+    }
+  } catch (e: any) {
+    aiFetchResult.value = { ok: false, message: e?.message || '拉取失败，请手动填写模型名' }
+  } finally { fetchingModels.value = false }
 }
 
 const rankModeOptions = [
@@ -175,12 +221,16 @@ onMounted(async () => { await Promise.all([loadConfig(), loadExamSettings()]) })
                 {{ config.aiConfiguredSource === 'custom' ? '自定义覆盖' : '环境变量' }}
               </n-tag>
             </div>
-            <n-button size="small" secondary type="primary" :loading="testingAI" @click="testAI">测试连接</n-button>
+            <n-space size="small">
+              <n-button size="small" secondary :loading="fetchingModels" @click="fetchModels">拉取模型</n-button>
+              <n-button size="small" secondary type="primary" :loading="testingAI" @click="testAI">测试连接</n-button>
+            </n-space>
           </div>
         </template>
         <n-form label-placement="left" label-width="110" size="small">
           <n-form-item label="AI 模型">
-            <n-input v-model:value="config.aiModel" placeholder="留空则用环境变量配置" />
+            <n-select v-model:value="config.aiModel" :options="modelOptions" filterable tag
+              placeholder="选择或输入模型名；留空则用环境变量配置" />
           </n-form-item>
           <n-form-item label="API 地址">
             <n-input v-model:value="config.aiApiUrl" placeholder="留空则用环境变量配置" />
@@ -192,7 +242,10 @@ onMounted(async () => { await Promise.all([loadConfig(), loadExamSettings()]) })
         </n-form>
         <div class="flex items-center gap-1 text-xs text-gray-400 mt-1">
           <n-icon size="13"><information-circle-outline /></n-icon>
-          作用于全部 AI 端点；留空字段不覆盖，环境变量始终兜底
+          内置模型免密钥直接选；外部服务填地址与 Key 后可「拉取模型」。留空字段不覆盖，环境变量兜底
+        </div>
+        <div v-if="aiFetchResult" class="mt-2 text-xs" :class="aiFetchResult.ok ? 'text-green-500' : 'text-amber-500'">
+          {{ aiFetchResult.ok ? '✓' : '!' }} {{ aiFetchResult.message }}
         </div>
         <div v-if="aiDirty" class="text-xs text-amber-500 mt-2">
           有未保存的修改：测试连接验证的是当前已生效的配置
