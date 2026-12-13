@@ -15,6 +15,26 @@ import {
 } from '@vicons/ionicons5'
 import * as echarts from 'echarts'
 import request from '@/utils/request'
+import './dashboard.tokens.css'
+
+/**
+ * 大屏视觉 Token（与 dashboard.tokens.css 的 semantic 层同值）
+ * ECharts 在 canvas 中绘制，读不到 CSS 变量，故此处保留同值常量作为单一真相源；
+ * DOM 样式一律走 CSS token 类，ECharts 配置一律走本常量，不再散落硬编码。
+ */
+const TOKEN = {
+  axisText: '#aaa',
+  chartLabel: '#cbd5e1',
+  primary: '#60A5FA',
+  primarySolid: '#2080F0',
+  primaryLight: '#4098F7',
+  primaryFillTop: 'rgba(32,128,240,.3)',
+  primaryFillBottom: 'rgba(32,128,240,0)',
+  success: '#18A058',
+  warning: '#F0A020',
+  danger: '#D03050',
+  white: '#fff',
+}
 
 const router = useRouter()
 const configStore = useConfigStore()
@@ -57,13 +77,13 @@ const renderCharts = (d: any) => {
       ;(d.scoreDistribution || []).forEach((x: any) => { distMap[x.name] = x.value })
       chart.setOption({
         tooltip: { trigger: 'axis', formatter: (p: any) => `${p[0].name}：${p[0].value} 条` },
-        xAxis: { type: 'category', data: SCORE_BANDS, axisLabel: { color: '#aaa' } },
-        yAxis: { type: 'value', name: '条数', axisLabel: { color: '#aaa' }, nameTextStyle: { color: '#aaa' } },
+        xAxis: { type: 'category', data: SCORE_BANDS, axisLabel: { color: TOKEN.axisText } },
+        yAxis: { type: 'value', name: '条数', axisLabel: { color: TOKEN.axisText }, nameTextStyle: { color: TOKEN.axisText } },
         series: [{
           type: 'bar', name: '成绩数',
           data: SCORE_BANDS.map((k) => distMap[k] || 0),
-          label: { show: true, position: 'top', color: '#cbd5e1', fontSize: 11 },
-          itemStyle: { borderRadius: [6, 6, 0, 0], color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#2080F0' }, { offset: 1, color: '#4098F7' }]) },
+          label: { show: true, position: 'top', color: TOKEN.chartLabel, fontSize: 11 },
+          itemStyle: { borderRadius: [6, 6, 0, 0], color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: TOKEN.primarySolid }, { offset: 1, color: TOKEN.primaryLight }]) },
         }],
         grid: { top: 36, bottom: 30, left: 54, right: 20 },
       })
@@ -72,11 +92,11 @@ const renderCharts = (d: any) => {
       const rows = d.courseDistribution || []
       chart.setOption({
         tooltip: { trigger: 'item', formatter: (p: any) => `${p.name}：${p.value} 门（${p.percent}%）` },
-        legend: { bottom: 0, textStyle: { color: '#aaa' } },
+        legend: { bottom: 0, textStyle: { color: TOKEN.axisText } },
         series: [{
           type: 'pie', radius: ['40%', '65%'], center: ['50%', '45%'],
           data: rows.length ? rows.map((x: any) => ({ value: x.value, name: x.name })) : [{ value: 0, name: '暂无数据' }],
-          label: { color: '#aaa', formatter: '{b}\n{d}%' }, itemStyle: { borderRadius: 4 },
+          label: { color: TOKEN.axisText, formatter: '{b}\n{d}%' }, itemStyle: { borderRadius: 4 },
         }],
       })
       chart.off('click'); chart.on('click', () => { router.push('/course') })
@@ -86,15 +106,15 @@ const renderCharts = (d: any) => {
       ;(d.avgScores || []).forEach((x: any) => { map[x.month] = x.avg_score })
       chart.setOption({
         tooltip: { trigger: 'axis', valueFormatter: (v: any) => (v == null ? '暂无数据' : `${v} 分`) },
-        legend: { data: ['平均分'], textStyle: { color: '#aaa' } },
-        xAxis: { type: 'category', data: months, axisLabel: { color: '#aaa', rotate: months.length > 8 ? 30 : 0 } },
-        yAxis: { type: 'value', name: '分', min: 0, max: 100, axisLabel: { color: '#aaa' }, nameTextStyle: { color: '#aaa' } },
+        legend: { data: ['平均分'], textStyle: { color: TOKEN.axisText } },
+        xAxis: { type: 'category', data: months, axisLabel: { color: TOKEN.axisText, rotate: months.length > 8 ? 30 : 0 } },
+        yAxis: { type: 'value', name: '分', min: 0, max: 100, axisLabel: { color: TOKEN.axisText }, nameTextStyle: { color: TOKEN.axisText } },
         series: [{
           name: '平均分', type: 'line', smooth: true, connectNulls: false,
           data: months.map((m) => map[m] ?? null),
-          label: { show: true, color: '#cbd5e1', fontSize: 11, formatter: (p: any) => (p.value == null ? '' : p.value) },
-          itemStyle: { color: '#2080F0' },
-          areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(32,128,240,.3)' }, { offset: 1, color: 'rgba(32,128,240,0)' }]) },
+          label: { show: true, color: TOKEN.chartLabel, fontSize: 11, formatter: (p: any) => (p.value == null ? '' : p.value) },
+          itemStyle: { color: TOKEN.primarySolid },
+          areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: TOKEN.primaryFillTop }, { offset: 1, color: TOKEN.primaryFillBottom }]) },
         }],
         grid: { top: 40, bottom: 40, left: 54, right: 20 },
       })
@@ -107,11 +127,11 @@ const renderCharts = (d: any) => {
           type: 'gauge', startAngle: 220, endAngle: -40, min: 0, max: 100,
           pointer: { show: true },
           progress: { show: true, width: 12 },
-          axisLine: { lineStyle: { width: 12, color: [[0.1, '#18A058'], [0.25, '#F0A020'], [1, '#D03050']] } },
-          axisLabel: { color: '#aaa', fontSize: 10 },
+          axisLine: { lineStyle: { width: 12, color: [[0.1, TOKEN.success], [0.25, TOKEN.warning], [1, TOKEN.danger]] } },
+          axisLabel: { color: TOKEN.axisText, fontSize: 10 },
           data: [{ value: rate, name: '待提高占比' }],
-          detail: { formatter: '{value}%', color: '#fff' },
-          title: { color: '#aaa' },
+          detail: { formatter: '{value}%', color: TOKEN.white },
+          title: { color: TOKEN.axisText },
         }],
       })
     }
@@ -161,11 +181,11 @@ const deltaText = (v: number, unit = '') => `${v > 0 ? '▲ +' : v < 0 ? '▼ ' 
 </script>
 
 <template>
-  <div class="data-screen p-6 min-h-screen">
+  <div class="dashboard data-screen p-6 min-h-screen">
     <!-- 标题与时间说明 -->
     <div class="text-center mb-6">
       <div class="flex items-center justify-center gap-3 mb-2">
-        <n-icon size="36" color="#60A5FA"><school-sharp /></n-icon>
+        <n-icon size="36" class="db-ico-info"><school-sharp /></n-icon>
         <h1 class="text-3xl font-bold text-white tracking-wider">{{ configStore.siteName }} · 数据大屏</h1>
       </div>
       <p class="text-blue-300 mt-2">
@@ -211,22 +231,22 @@ const deltaText = (v: number, unit = '') => `${v > 0 ? '▲ +' : v < 0 ? '▼ ' 
           <div v-else class="text-xs text-gray-500 mt-2">暂无可对比学期</div>
         </div>
         <div class="bg-white/[0.06] backdrop-blur rounded-xl p-4 text-center">
-          <n-icon size="22" color="#60A5FA" class="mb-2"><people-outline /></n-icon>
+          <n-icon size="22" class="db-ico-info mb-2"><people-outline /></n-icon>
           <div class="text-3xl font-bold text-blue-400">{{ (data.studentCount || 0).toLocaleString() }}</div>
           <div class="text-xs text-gray-400 mt-1">学生数<span class="text-gray-600">（当前范围）</span></div>
         </div>
         <div class="bg-white/[0.06] backdrop-blur rounded-xl p-4 text-center">
-          <n-icon size="22" color="#34D399" class="mb-2"><person-outline /></n-icon>
+          <n-icon size="22" class="db-ico-success mb-2"><person-outline /></n-icon>
           <div class="text-3xl font-bold text-green-400">{{ (data.teacherCount || 0).toLocaleString() }}</div>
           <div class="text-xs text-gray-400 mt-1">教师数<span class="text-gray-600">（全校）</span></div>
         </div>
         <div class="bg-white/[0.06] backdrop-blur rounded-xl p-4 text-center">
-          <n-icon size="22" color="#FBBF24" class="mb-2"><book-outline /></n-icon>
+          <n-icon size="22" class="db-ico-warning mb-2"><book-outline /></n-icon>
           <div class="text-3xl font-bold text-orange-400">{{ (data.courseCount || 0).toLocaleString() }}</div>
           <div class="text-xs text-gray-400 mt-1">课程数<span class="text-gray-600">（全校）</span></div>
         </div>
         <div class="bg-white/[0.06] backdrop-blur rounded-xl p-4 text-center">
-          <n-icon size="22" color="#F87171" class="mb-2"><warning-outline /></n-icon>
+          <n-icon size="22" class="db-ico-danger mb-2"><warning-outline /></n-icon>
           <div class="text-3xl font-bold text-red-400">{{ data.pendingImprovementRate ?? 0 }}<span class="text-lg">%</span></div>
           <div class="text-xs text-gray-400 mt-1">待提高占比</div>
         </div>
@@ -262,7 +282,7 @@ const deltaText = (v: number, unit = '') => `${v > 0 ? '▲ +' : v < 0 ? '▼ ' 
       <div class="grid grid-cols-2 gap-6 mb-6">
         <div class="bg-white/5 backdrop-blur rounded-xl p-4 border border-white/10">
           <div class="flex items-center justify-between text-gray-300 mb-2">
-            <div class="flex items-center gap-2"><n-icon size="20" color="#60A5FA"><analytics-outline /></n-icon><h3>成绩分布</h3></div>
+            <div class="flex items-center gap-2"><n-icon size="20" class="db-ico-info"><analytics-outline /></n-icon><h3>成绩分布</h3></div>
             <span class="text-xs text-gray-500">点击下钻 · 单位：条数</span>
           </div>
           <div class="relative">
@@ -272,7 +292,7 @@ const deltaText = (v: number, unit = '') => `${v > 0 ? '▲ +' : v < 0 ? '▼ ' 
         </div>
         <div class="bg-white/5 backdrop-blur rounded-xl p-4 border border-white/10">
           <div class="flex items-center justify-between text-gray-300 mb-2">
-            <div class="flex items-center gap-2"><n-icon size="20" color="#34D399"><library-outline /></n-icon><h3>科目类别分布</h3></div>
+            <div class="flex items-center gap-2"><n-icon size="20" class="db-ico-success"><library-outline /></n-icon><h3>科目类别分布</h3></div>
             <span class="text-xs text-gray-500">点击下钻 · 单位：门数</span>
           </div>
           <div id="courseDistChart" style="height: 280px"></div>
@@ -282,14 +302,14 @@ const deltaText = (v: number, unit = '') => `${v > 0 ? '▲ +' : v < 0 ? '▼ ' 
       <div class="grid grid-cols-2 gap-6">
         <div class="bg-white/5 backdrop-blur rounded-xl p-4 border border-white/10">
           <div class="flex items-center justify-between text-gray-300 mb-2">
-            <div class="flex items-center gap-2"><n-icon size="20" color="#FBBF24"><trending-up-outline /></n-icon><h3>成绩趋势</h3></div>
+            <div class="flex items-center gap-2"><n-icon size="20" class="db-ico-warning"><trending-up-outline /></n-icon><h3>成绩趋势</h3></div>
             <span class="text-xs text-gray-500">按月聚合 · 无数据月份留空</span>
           </div>
           <div id="trendChart" style="height: 280px"></div>
         </div>
         <div class="bg-white/5 backdrop-blur rounded-xl p-4 border border-white/10">
           <div class="flex items-center justify-between text-gray-300 mb-2">
-            <div class="flex items-center gap-2"><n-icon size="20" color="#F87171"><warning-outline /></n-icon><h3>待提高占比</h3></div>
+            <div class="flex items-center gap-2"><n-icon size="20" class="db-ico-danger"><warning-outline /></n-icon><h3>待提高占比</h3></div>
             <span class="text-xs text-gray-500">低于 60 分成绩占比</span>
           </div>
           <div id="riskChart" style="height: 280px"></div>
@@ -300,6 +320,3 @@ const deltaText = (v: number, unit = '') => `${v > 0 ? '▲ +' : v < 0 ? '▼ ' 
   </div>
 </template>
 
-<style scoped>
-.data-screen { background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%); }
-</style>

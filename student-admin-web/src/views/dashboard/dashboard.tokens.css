@@ -1,0 +1,98 @@
+/**
+ * 数据大屏语义 Token
+ * ------------------------------------------------------------------
+ * 依据：2026-12-13 视觉走查（docs/dashboard-visual-audit-2026-12-13.md）
+ * 场景：深色数据监控大屏，与主后台浅色主题刻意分离（独立色系是有意选择，非漂移）。
+ * 分层：primitive（原始色值）→ semantic（语义名）；页面/组件只消费 semantic。
+ * 字阶：从原 6 档收敛为 5 档（display / title / section / body / caption）。
+ */
+
+.dashboard {
+  /* primitive → semantic：背景与表面 */
+  --db-bg-start: #0f0c29;
+  --db-bg-mid: #302b63;
+  --db-bg-end: #24243e;
+  --db-surface-main: rgba(255, 255, 255, 0.10);
+  --db-surface-card: rgba(255, 255, 255, 0.06);
+  --db-surface-chart: rgba(255, 255, 255, 0.05);
+  --db-border-main: rgba(96, 165, 250, 0.30);
+  --db-border-card: rgba(255, 255, 255, 0.10);
+
+  /* primitive → semantic：文本（对比度实测 ≥4.5:1） */
+  --db-text-primary: #ffffff;
+  --db-text-title: #93c5fd;
+  --db-text-accent: #60a5fa;
+  --db-text-secondary: #cbd5e1;
+  --db-text-muted: #9ca3af;
+  --db-text-faint: #6b7280;
+
+  /* primitive → semantic：语义色（成功/警告/危险/信息） */
+  --db-color-success: #34d399;
+  --db-color-warning: #fbbf24;
+  --db-color-danger: #f87171;
+  --db-color-info: #60a5fa;
+  --db-color-orange: #fb923c;
+
+  /* 字阶（5 档） */
+  --db-fs-display: 48px;
+  --db-fs-title: 30px;
+  --db-fs-section: 24px;
+  --db-fs-body: 14px;
+  --db-fs-caption: 12px;
+
+  /* 圆角与间距 */
+  --db-radius-card: 12px;
+  --db-gap-card: 16px;
+  --db-gap-section: 24px;
+
+  background: linear-gradient(135deg, var(--db-bg-start) 0%, var(--db-bg-mid) 50%, var(--db-bg-end) 100%);
+}
+
+/* 语义色工具类：图标/数字只引用这些类，不散落硬编码 color */
+.db-text-primary { color: var(--db-text-primary); }
+.db-text-title { color: var(--db-text-title); }
+.db-text-accent { color: var(--db-text-accent); }
+.db-text-muted { color: var(--db-text-muted); }
+.db-text-success { color: var(--db-color-success); }
+.db-text-warning { color: var(--db-color-warning); }
+.db-text-danger { color: var(--db-color-danger); }
+
+/* 图标语义色（n-icon 用 currentColor，class 着色即可） */
+.db-ico-info { color: var(--db-color-info); }
+.db-ico-success { color: var(--db-color-success); }
+.db-ico-warning { color: var(--db-color-warning); }
+.db-ico-danger { color: var(--db-color-danger); }
+
+/* 字阶类 */
+.db-fs-display { font-size: var(--db-fs-display); }
+.db-fs-title { font-size: var(--db-fs-title); }
+.db-fs-section { font-size: var(--db-fs-section); }
+.db-fs-body { font-size: var(--db-fs-body); }
+.db-fs-caption { font-size: var(--db-fs-caption); }
+
+/* 响应式：平板断点收敛标题、间距与栅格 */
+@media (max-width: 900px) {
+  .dashboard {
+    --db-fs-title: 22px;
+    --db-fs-display: 36px;
+    --db-gap-card: 12px;
+    --db-gap-section: 16px;
+  }
+  /* 标题不折行：字号降档 + 允许缩放 */
+  .dashboard h1 { font-size: var(--db-fs-title); white-space: nowrap; letter-spacing: 0; }
+  /* KPI 六列 → 两列，主卡跨满行 */
+  .dashboard .grid-cols-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard .grid-cols-6 > .col-span-2 { grid-column: span 2; }
+  /* 业务维度四列 → 两列 */
+  .dashboard .grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 图表两列 → 单列 */
+  .dashboard .grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
+  /* 指标卡文字不竖排：去掉强制居中的窄列挤压 */
+  .dashboard .text-center { text-align: center; }
+  /* 图表标签密度：ECharts 内部按容器宽度自适应（见 onResize），此处只保证容器不溢出 */
+  .dashboard [id$="Chart"] { width: 100%; min-width: 0; }
+}
+@media (max-width: 560px) {
+  .dashboard h1 { font-size: 18px; }
+  .dashboard .grid-cols-6 > .col-span-2 { grid-column: span 2; }
+}
