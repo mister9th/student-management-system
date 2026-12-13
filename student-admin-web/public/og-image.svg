@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+<defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0f0c29"/><stop offset="50%" stop-color="#302b63"/><stop offset="100%" stop-color="#24243e"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<rect x="80" y="180" width="8" height="150" rx="4" fill="#60A5FA"/>
+<text x="120" y="255" fill="#ffffff" font-size="76" font-weight="700" font-family="'Microsoft YaHei','PingFang SC',sans-serif">AI 智慧学生管理系统</text>
+<text x="122" y="325" fill="#93c5fd" font-size="34" font-family="'Microsoft YaHei','PingFang SC',sans-serif">K12 德育与成绩管理平台</text>
+<text x="122" y="380" fill="#9ca3af" font-size="24" font-family="'Microsoft YaHei','PingFang SC',sans-serif">学生档案 · 成绩分析 · 学业预警 · 智能评语</text>
+</svg>
