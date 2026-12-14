@@ -62,15 +62,17 @@ const handleLogin = () => {
         <div class="mb-5">
           <n-icon size="56" class="hero-icon"><school-sharp /></n-icon>
         </div>
-        <h2 class="text-4xl font-bold mb-3 hero-title">成绩看得见，成长有据可依</h2>
+        <h2 class="text-4xl font-bold mb-3 hero-title">看清每一档，教好每一个人</h2>
         <p class="text-lg hero-sub">K12 德育与成绩管理平台</p>
-        <p class="text-sm hero-desc mt-2">学生档案、学业分析、风险预警一体化</p>
+        <p class="text-sm hero-desc mt-2">学生档案 · 学业分析 · 风险预警</p>
 
-        <!-- 成绩分布条：主题世界里最具代表性的视觉 -->
-        <div class="score-bars" aria-hidden="true">
-          <i style="height: 45%" /><i style="height: 68%" /><i style="height: 88%" /><i style="height: 62%" /><i style="height: 30%" />
+        <!-- 四档等第色带：把 K12"分档"概念做成首屏主角 -->
+        <div class="grade-bands" aria-label="学业等第：优秀、良好、合格、待提高">
+          <div class="grade-band excellent"><span class="band-label">优秀</span><span class="band-bar" /></div>
+          <div class="grade-band good"><span class="band-label">良好</span><span class="band-bar" /></div>
+          <div class="grade-band pass"><span class="band-label">合格</span><span class="band-bar" /></div>
+          <div class="grade-band risk"><span class="band-label">待提高</span><span class="band-bar" /></div>
         </div>
-        <p class="text-xs hero-desc">按档位统计的学业表现</p>
 
         <div class="mt-8 grid grid-cols-2 gap-4 text-left">
           <div class="feature-card rounded-lg p-3">

@@ -39,6 +39,9 @@ const courseCount = computed(() => Number(stats.value.courseCount || 0))
 const classCount = computed(() => Number(stats.value.classCount || 0))
 const pendingTotal = computed(() =>
   Number(stats.value.pendingGrading || 0) + Number(stats.value.pendingMoral || 0) + Number(stats.value.unreadMessages || 0))
+// 风险分级：正常 = 可见学生数 - 高 - 中（真实字段推导，非编造）
+const riskNormalCount = computed(() => Math.max(0,
+  studentCount.value - Number(stats.value.riskHigh || 0) - Number(stats.value.riskMedium || 0)))
 
 const displayName = computed(() => authStore.userInfo?.realName || authStore.userInfo?.username || '用户')
 const deltaClass = (v: number) => (v > 0 ? 'text-red-500' : v < 0 ? 'text-green-500' : 'text-gray-400')
@@ -105,7 +108,10 @@ onMounted(reloadAll)
           <div class="flex items-center justify-between">
             <div>
               <n-statistic title="待我处理" :value="pendingTotal" />
-              <div class="text-xs text-gray-400 mt-1">作业 {{ stats.pendingGrading || 0 }} · 德育 {{ stats.pendingMoral || 0 }} · 消息 {{ stats.unreadMessages || 0 }}</div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="kpi-badge">需关注</span>
+                <span class="text-xs text-gray-400">作业 {{ stats.pendingGrading || 0 }} · 德育 {{ stats.pendingMoral || 0 }} · 消息 {{ stats.unreadMessages || 0 }}</span>
+              </div>
             </div>
             <n-icon size="36" color="#D03050"><alert-circle-outline /></n-icon>
           </div>
@@ -165,10 +171,13 @@ onMounted(reloadAll)
               <div class="text-xs text-gray-400 mt-1">有成绩或作业提交记录</div>
             </div>
             <div class="bg-red-50 dark:bg-red-900/20 rounded-xl p-4">
-              <div class="text-sm text-gray-500">学业风险</div>
-              <div class="text-2xl font-bold text-red-600">{{ Number(stats.riskHigh || 0) + Number(stats.riskMedium || 0) }}</div>
+              <div class="text-sm text-gray-500">学业风险分级</div>
+              <div class="flex items-baseline gap-3 mt-1">
+                <span class="text-xl font-bold risk-high">高 {{ stats.riskHigh || 0 }}</span>
+                <span class="text-xl font-bold risk-medium">中 {{ stats.riskMedium || 0 }}</span>
+              </div>
               <div class="text-xs text-gray-400 mt-1">
-                高 {{ stats.riskHigh || 0 }} · 中 {{ stats.riskMedium || 0 }}
+                正常 <span class="risk-normal font-semibold">{{ riskNormalCount }}</span> · 共 {{ studentCount }} 人
               </div>
             </div>
           </div>

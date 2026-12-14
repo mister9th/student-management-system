@@ -1,23 +1,48 @@
 /**
- * 工作台语义 Token（B 方案：待办优先）
- * 第一张 KPI 卡是"今天最该做的事"，用强调色左边框 + 淡底让它成为视觉焦点。
+ * 工作台语义 Token（V3：整卡淡底大数字 + 风险分级呼应）
+ * 第一张 KPI 卡是"今天最该做的事"：整卡淡红底 + 红边 + 大数字 + 需关注徽标。
+ * 等第色带（登录页）与风险分级（工作台）共用同一套语义色，颜色语言闭环。
  */
 .workbench {
   --wb-focus-color: #d03050;
-  --wb-focus-bg: linear-gradient(100deg, rgba(208, 48, 80, 0.09), transparent 70%);
-  --wb-focus-shadow: 0 4px 18px rgba(208, 48, 80, 0.1);
+  --wb-focus-bg: rgba(208, 48, 80, 0.07);
+  --wb-focus-border: rgba(208, 48, 80, 0.35);
   --wb-card-border: rgba(0, 0, 0, 0.07);
+  /* 风险分级：与登录页等第色一致 */
+  --wb-risk-high: #f87171;
+  --wb-risk-medium: #fbbf24;
+  --wb-risk-normal: #34d399;
 }
 
-/* 待办优先卡：左边框 + 淡红底 */
+/* 待办优先卡：整卡淡底 + 红边 */
 .workbench .kpi-focus {
-  border-left: 4px solid var(--wb-focus-color) !important;
   background: var(--wb-focus-bg) !important;
-  box-shadow: var(--wb-focus-shadow) !important;
+  border: 1px solid var(--wb-focus-border) !important;
+  box-shadow: none !important;
+}
+.workbench .kpi-focus .n-statistic__value {
+  color: var(--wb-focus-color) !important;
+  font-size: 28px !important;
+  font-weight: 600 !important;
+}
+.workbench .kpi-focus .kpi-badge {
+  display: inline-block;
+  font-size: 10px;
+  background: var(--wb-focus-color);
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-top: 3px;
 }
 
-/* 其余 KPI 卡降权：去阴影、细边框 */
+/* 其余 KPI 卡降权：去阴影、降低存在感但不牺牲可读性 */
 .workbench .kpi-secondary {
   box-shadow: none !important;
   border: 1px solid var(--wb-card-border) !important;
+  opacity: 0.82;
 }
+
+/* 风险分级独立区块：三色语义 */
+.workbench .risk-high { color: var(--wb-risk-high); }
+.workbench .risk-medium { color: var(--wb-risk-medium); }
+.workbench .risk-normal { color: var(--wb-risk-normal); }

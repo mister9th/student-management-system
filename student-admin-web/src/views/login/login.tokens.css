@@ -10,15 +10,20 @@
   --login-glow: rgba(32, 128, 240, 0.22);
   --login-text: #ffffff;
   --login-text-muted: #93c5fd;
+  --login-text-secondary: #cbd5e1;
   --login-text-dim: #9ca3af;
   --login-feature-bg: rgba(20, 32, 56, 0.8);
   --login-feature-border: rgba(96, 165, 250, 0.3);
   --login-form-bg: rgba(14, 22, 40, 0.95);
   --login-form-border: rgba(96, 165, 250, 0.32);
   --login-accent: #60a5fa;
-  --login-bar: #2080f0;
   --login-danger: #f87171;
   --login-success: #34d399;
+  /* 四档等第色：与全站语义色一致（优秀=信息蓝/良好=成功绿/合格=警告黄/待提高=危险红） */
+  --login-grade-excellent: #60a5fa;
+  --login-grade-good: #34d399;
+  --login-grade-pass: #fbbf24;
+  --login-grade-risk: #f87171;
 
   background: var(--login-bg);
 }
@@ -34,22 +39,35 @@
     radial-gradient(ellipse 55% 45% at 22% 50%, var(--login-glow), transparent 70%);
 }
 
-/* 成绩条装饰：用真实"分布"意象做首屏主角 */
-.login-page .score-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 48px;
+/* 四档等第色带：把 K12"分档"概念做成首屏主角，颜色与预警语义闭环 */
+.login-page .grade-bands {
+  width: 100%;
   margin: 20px 0 8px;
 }
-.login-page .score-bars i {
-  display: block;
-  width: 16px;
-  background: var(--login-bar);
-  border-radius: 3px 3px 0 0;
-  opacity: 0.85;
+.login-page .grade-band {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12px;
+  color: var(--login-text-secondary);
 }
-.login-page .score-bars i:last-child { opacity: 0.45; }
+.login-page .grade-band .band-label {
+  width: 40px;
+  text-align: right;
+  color: var(--login-text-dim);
+  flex: none;
+}
+/* 等宽色带：表达"四档等级"而非具体占比，避免暗示未核实的统计数据 */
+.login-page .grade-band .band-bar {
+  height: 9px;
+  border-radius: 3px;
+  width: 72%;
+}
+.login-page .grade-band.excellent .band-bar { background: var(--login-grade-excellent); }
+.login-page .grade-band.good .band-bar { background: var(--login-grade-good); }
+.login-page .grade-band.pass .band-bar { background: var(--login-grade-pass); }
+.login-page .grade-band.risk .band-bar { background: var(--login-grade-risk); }
 
 .login-page .hero-title { color: var(--login-text); letter-spacing: 0.02em; }
 .login-page .hero-sub { color: var(--login-text-muted); }
